@@ -867,31 +867,31 @@
 
 ---
 
-## v21.7.0 - Section Item Counter by Depth ⬜
-- ⬜ `CL: Show Nesting Breakdown` - info message showing how many items are at each chevron depth (>> vs >>> vs >>>>) in the current section
+## v21.7.0 - Section Item Counter by Depth ✅
+- ✅ `CL: Show Nesting Breakdown` - info message showing how many items are at each chevron depth (>> vs >>> vs >>>>) in the current section
 
-## v21.8.0 - Rename Tag in Section ⬜
-- ⬜ `CL: Rename Tag (Section)` - renames a #tag within the current section only, without affecting the rest of the file
+## v21.8.0 - Rename Tag in Section ✅
+- ✅ `CL: Rename Tag (Section)` - renames a #tag within the current section only, without affecting the rest of the file
 
-## v21.9.0 - Section Duration Estimate ⬜
-- ⬜ `CL: Show Section Time Estimate` - sums all `~Nh`/`~Nm` estimate markers in the current section and shows a total in an info message
+## v21.9.0 - Section Duration Estimate ✅
+- ✅ `CL: Show Section Time Estimate` - sums all `~Nh`/`~Nm` estimate markers in the current section and shows a total in an info message
 
-## v22.0.0 - Item Clone to Daily Note ⬜
-- ⬜ `CL: Send to Daily Note` - copies the item at cursor to today's daily note file (using `dailyNotesFolder` setting), appending it to a `> Inbox` section
+## v22.0.0 - Item Clone to Daily Note ✅
+- ✅ `CL: Send to Daily Note` - copies the item at cursor to today's daily note file (using `dailyNotesFolder` setting), appending it to a `> Inbox` section
 
 ---
 
-## v22.1.0 - Item Link to Section ⬜
-- ⬜ `CL: Convert Item to Section Link` - replaces the item at cursor with a `[[SectionName]]` link if a section with the same name exists in the file
+## v22.1.0 - Item Link to Section ✅
+- ✅ `CL: Convert Item to Section Link` - replaces the item at cursor with a `[[SectionName]]` link if a section with the same name exists in the file
 
-## v22.2.0 - Section Colour from Priority ⬜
-- ⬜ When a section has more than 2 `!!!` items, its header automatically gets a subtle red tint in the overview ruler - a live urgency signal without needing `[colour:red]`
+## v22.2.0 - Section Colour from Priority ✅
+- ✅ When a section has more than 2 `!!!` items, its header automatically gets a subtle red tint in the overview ruler - a live urgency signal without needing `[colour:red]`
 
-## v22.3.0 - Item Prefix Customisation ⬜
-- ⬜ `CL: Change Item Prefix` - changes the bullet prefix (`-`, `*`, `•`) on all items in the current section at once, distinct from the global setting
+## v22.3.0 - Item Prefix Customisation ✅
+- ✅ `CL: Change Item Prefix` - changes the bullet prefix (`-`, `*`, `•`) on all items in the current section at once, distinct from the global setting
 
-## v22.4.0 - Section Growth Chart ⬜
-- ⬜ `CL: Show Section Growth` - a webview showing a simple bar chart of item count per section, sorted descending - a visual overview of where the content lives
+## v22.4.0 - Section Growth Chart ✅
+- ✅ `CL: Show Section Growth` - a webview showing a simple bar chart of item count per section, sorted descending - a visual overview of where the content lives
 
 ---
 
