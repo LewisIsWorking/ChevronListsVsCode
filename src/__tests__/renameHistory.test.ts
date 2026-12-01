@@ -164,4 +164,20 @@ describe('rename history', () => {
         await onShowRenameHistory();
         expect(mock.recorded.info).toContain('CL: Open a markdown file to rename back');
     });
+
+    it('persists empty history when cleared', async () => {
+        const store = new Map<string, unknown>();
+        const ctx = {
+            workspaceState: {
+                get: <T>(key: string, defaultValue: T): T => (store.has(key) ? store.get(key) as T : defaultValue),
+                update: async (key: string, value: unknown) => { store.set(key, value); },
+            },
+        } as unknown as vscode.ExtensionContext;
+
+        initRenameHistory(ctx);
+        recordRename('A', 'B', 'test.md');
+        clearRenameHistory();
+        expect(getRenameHistory()).toHaveLength(0);
+        expect(store.get('chevron-lists.renameHistory')).toEqual([]);
+    });
 });
