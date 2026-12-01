@@ -122,6 +122,14 @@ describe('rename history', () => {
         expect(history[19].from).toBe('from-5');
     });
 
+    it('compacts consecutive duplicate rename entries', () => {
+        recordRename('A', 'B', 'f.md');
+        recordRename('A', 'B', 'f.md');
+        expect(getRenameHistory()).toHaveLength(1);
+        expect(getRenameHistory()[0].from).toBe('A');
+        expect(getRenameHistory()[0].to).toBe('B');
+    });
+
     it('restores and persists rename history through workspaceState', async () => {
         const store = new Map<string, unknown>();
         const ctx = {

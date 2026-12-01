@@ -35,6 +35,12 @@ async function persistHistory(): Promise<void> {
 }
 
 export function recordRename(from: string, to: string, file: string): void {
+    const top = history[0];
+    if (top && top.from === from && top.to === to && top.file === file) {
+        top.at = Date.now();
+        void persistHistory();
+        return;
+    }
     history.unshift({ from, to, at: Date.now(), file });
     if (history.length > MAX_HISTORY) { history.length = MAX_HISTORY; }
     void persistHistory();
