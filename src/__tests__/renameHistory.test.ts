@@ -79,4 +79,25 @@ describe('rename history', () => {
         await onShowRenameHistory();
         expect(mock.recorded.info).toContain('CL: Could not find section "New" in the active file');
     });
+
+    it('supports undo-redo cycle through rename history', async () => {
+        const h = openEditor(['> Alpha', '>> - see [[Alpha]]'], { cursor: 0 });
+        mock.queued.inputBox.push('Beta');
+        await onRenameSection();
+        expect(h.lines()[0]).toBe('> Beta');
+
+        // Undo: Beta -> Alpha
+        mock.queued.quickPick.push({ entry: getRenameHistory()[0] });
+        mock.queued.quickPick.push({ action: 'undo' });
+        await onShowRenameHistory();
+        expect(h.lines()).toEqual(['> Alpha', '>> - see [[Alpha]]']);
+
+        // Redo: Alpha -> Beta (history now has Beta->Alpha as newest)
+        mock.queued.quickPick.push({ entry: getRenameHistory()[0] });
+        mock.queued.quickPick.push({ action: 'undo' });
+        await onShowRenameHistory();
+        expect(h.lines()).toEqual(['> Beta', '>> - see [[Beta]]']);
+        expect(getRenameHistory()[0].from).toBe('Alpha');
+        expect(getRenameHistory()[0].to).toBe('Beta');
+    });
 });
