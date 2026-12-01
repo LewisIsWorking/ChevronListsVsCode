@@ -55,7 +55,7 @@ function formatWhen(at: number): string {
 
 export async function onShowRenameHistory(): Promise<void> {
     if (history.length === 0) {
-        vscode.window.showInformationMessage('CL: No section renames recorded in this session');
+        vscode.window.showInformationMessage('CL: No section renames recorded yet');
         return;
     }
 

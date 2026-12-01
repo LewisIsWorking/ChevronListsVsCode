@@ -29,7 +29,7 @@ describe('rename history', () => {
     it('shows a message when there is no rename history', async () => {
         openEditor(['> S'], { cursor: 0 });
         await onShowRenameHistory();
-        expect(mock.recorded.info).toContain('CL: No section renames recorded in this session');
+        expect(mock.recorded.info).toContain('CL: No section renames recorded yet');
     });
 
     it('copies the old name from a selected history entry', async () => {
