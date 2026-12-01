@@ -55,4 +55,28 @@ describe('rename history', () => {
         expect(getRenameHistory()[0].from).toBe('New');
         expect(getRenameHistory()[0].to).toBe('Old');
     });
+
+    it('shows a clear message when active file has no headers for rename-back', async () => {
+        openEditor(['> Old', '>> - item'], { cursor: 0 });
+        mock.queued.inputBox.push('New');
+        await onRenameSection();
+        // Switch to a file with no headers
+        openEditor(['plain text', 'no headers here'], { cursor: 0 });
+        mock.queued.quickPick.push({ entry: getRenameHistory()[0] });
+        mock.queued.quickPick.push({ action: 'undo' });
+        await onShowRenameHistory();
+        expect(mock.recorded.info).toContain('CL: No section headers found in the active file');
+    });
+
+    it('shows a clear message when target section is missing but file has headers', async () => {
+        openEditor(['> Old', '>> - item'], { cursor: 0 });
+        mock.queued.inputBox.push('New');
+        await onRenameSection();
+        // Switch to a file with different headers
+        openEditor(['> Different', '>> - item'], { cursor: 0 });
+        mock.queued.quickPick.push({ entry: getRenameHistory()[0] });
+        mock.queued.quickPick.push({ action: 'undo' });
+        await onShowRenameHistory();
+        expect(mock.recorded.info).toContain('CL: Could not find section "New" in the active file');
+    });
 });

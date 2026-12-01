@@ -76,14 +76,22 @@ export async function onShowRenameHistory(): Promise<void> {
     }
     const doc = editor.document;
     let headerLine = -1;
+    let hasHeaders = false;
     for (let i = 0; i < doc.lineCount; i++) {
-        if (isHeader(doc.lineAt(i).text) && doc.lineAt(i).text.replace(/^> /, '').trim() === pick.entry.to) {
-            headerLine = i;
-            break;
+        const lineText = doc.lineAt(i).text;
+        if (isHeader(lineText)) {
+            hasHeaders = true;
+            if (lineText.replace(/^> /, '').trim() === pick.entry.to) {
+                headerLine = i;
+                break;
+            }
         }
     }
     if (headerLine < 0) {
-        vscode.window.showInformationMessage(`CL: Could not find section "${pick.entry.to}" in the active file`);
+        const msg = hasHeaders
+            ? `CL: Could not find section "${pick.entry.to}" in the active file`
+            : 'CL: No section headers found in the active file';
+        vscode.window.showInformationMessage(msg);
         return;
     }
 
