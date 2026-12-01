@@ -147,4 +147,13 @@ describe('rename history', () => {
         expect(getRenameHistory()[0].from).toBe('X');
         expect(getRenameHistory()[0].to).toBe('Y');
     });
+
+    it('shows a message when rename-back is requested without an active markdown editor', async () => {
+        recordRename('Old', 'New', 'test.md');
+        deactivate(); // no active editor
+        mock.queued.quickPick.push({ entry: getRenameHistory()[0] });
+        mock.queued.quickPick.push({ action: 'undo' });
+        await onShowRenameHistory();
+        expect(mock.recorded.info).toContain('CL: Open a markdown file to rename back');
+    });
 });
