@@ -5,6 +5,7 @@ Sets, Move Item to Section with nested items, and a round of fixes: AI assist on
 ### Added
 - **Sets.** Tag a markdown heading `#set` (`# Beer Bikes #set`) and the `> Sections` under it, up to the next heading of the same level, become lists of one group, such as Paid, Hasn't paid and Not going. A name in two of them is warned about on both lines; case, a checkbox and end punctuation are ignored when matching. The heading shows the totals after it, such as "23 Paid, 3 Hasn't paid, 3 Not going, 28 in all", counting each member once in all. Ported from the JetBrains plugin.
 - **Move Item to Section takes nested items, list type and numbering with it.** The item moves with anything nested under it, takes the numbering or bullets of its new section, and both sections are renumbered. Inside a set it offers only the set's other lists.
+- **CL: Show Rename History.** Review recent section renames, copy the old or new name, or rename back in the active file. History persists across reloads.
 
 ### Fixed
 - **The Anthropic API key is kept in secret storage.** `CL: Set Anthropic API Key` (also a button in the settings panel) saves it in VS Code's encrypted secret storage and removes any copy from `chevron-lists.anthropicApiKey`, where it sat in plain text in settings.json (and could be synced or committed). The old setting still works until then, and `ANTHROPIC_API_KEY` is used when neither is set.
