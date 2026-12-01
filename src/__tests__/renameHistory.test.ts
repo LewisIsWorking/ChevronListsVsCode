@@ -43,6 +43,17 @@ describe('rename history', () => {
         expect(mock.recorded.info).toContain('CL: Copied "Old"');
     });
 
+    it('copies the new name from a selected history entry', async () => {
+        openEditor(['> Old', '>> - item'], { cursor: 0 });
+        mock.queued.inputBox.push('New');
+        await onRenameSection();
+        mock.queued.quickPick.push({ entry: getRenameHistory()[0] });
+        mock.queued.quickPick.push({ action: 'copy-new' });
+        await onShowRenameHistory();
+        expect(mock.recorded.clipboard).toBe('New');
+        expect(mock.recorded.info).toContain('CL: Copied "New"');
+    });
+
     it('renames back from a selected history entry in the active file', async () => {
         const h = openEditor(['> Old', '>> - see [[Old]]'], { cursor: 0 });
         mock.queued.inputBox.push('New');
