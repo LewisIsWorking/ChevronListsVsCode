@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach, afterEach } from 'bun:test';
 import * as vscode from 'vscode';
 import { openEditor, deactivate } from './helpers/editorHarness';
 import { onRenameSection } from '../renameSectionCommands';
-import { onShowRenameHistory, getRenameHistory, clearRenameHistory, recordRename } from '../renameHistory';
+import { onShowRenameHistory, getRenameHistory, clearRenameHistory, recordRename, initRenameHistory } from '../renameHistory';
 
 const mock = vscode as unknown as {
     __reset(): void;
@@ -120,5 +120,31 @@ describe('rename history', () => {
         expect(history).toHaveLength(20);
         expect(history[0].from).toBe('from-24');
         expect(history[19].from).toBe('from-5');
+    });
+
+    it('restores and persists rename history through workspaceState', async () => {
+        const store = new Map<string, unknown>();
+        const ctx = {
+            workspaceState: {
+                get: <T>(key: string, defaultValue: T): T => (store.has(key) ? store.get(key) as T : defaultValue),
+                update: async (key: string, value: unknown) => { store.set(key, value); },
+            },
+        } as unknown as vscode.ExtensionContext;
+
+        initRenameHistory(ctx);
+        recordRename('A', 'B', 'test.md');
+        expect(getRenameHistory()).toHaveLength(1);
+        expect(store.has('chevron-lists.renameHistory')).toBe(true);
+
+        // Simulate reload: clear in-memory, re-init from same store
+        clearRenameHistory();
+        expect(getRenameHistory()).toHaveLength(0);
+        // Re-seed store with the persisted value before clear overwrote it? clearRenameHistory persists empty array.
+        // So set up fresh store with a value and init.
+        store.set('chevron-lists.renameHistory', [{ from: 'X', to: 'Y', at: 1, file: 'x.md' }]);
+        initRenameHistory(ctx);
+        expect(getRenameHistory()).toHaveLength(1);
+        expect(getRenameHistory()[0].from).toBe('X');
+        expect(getRenameHistory()[0].to).toBe('Y');
     });
 });
