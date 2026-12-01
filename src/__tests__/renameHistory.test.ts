@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach, afterEach } from 'bun:test';
 import * as vscode from 'vscode';
 import { openEditor, deactivate } from './helpers/editorHarness';
 import { onRenameSection } from '../renameSectionCommands';
-import { onShowRenameHistory, getRenameHistory, clearRenameHistory } from '../renameHistory';
+import { onShowRenameHistory, getRenameHistory, clearRenameHistory, recordRename } from '../renameHistory';
 
 const mock = vscode as unknown as {
     __reset(): void;
@@ -110,5 +110,15 @@ describe('rename history', () => {
         expect(h.lines()).toEqual(['> Beta', '>> - see [[Beta]]']);
         expect(getRenameHistory()[0].from).toBe('Alpha');
         expect(getRenameHistory()[0].to).toBe('Beta');
+    });
+
+    it('caps rename history at MAX_HISTORY', () => {
+        for (let i = 0; i < 25; i++) {
+            recordRename(`from-${i}`, `to-${i}`, `file-${i}.md`);
+        }
+        const history = getRenameHistory();
+        expect(history).toHaveLength(20);
+        expect(history[0].from).toBe('from-24');
+        expect(history[19].from).toBe('from-5');
     });
 });
