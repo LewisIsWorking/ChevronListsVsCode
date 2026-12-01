@@ -9,11 +9,35 @@ export interface RenameHistoryEntry {
 }
 
 const MAX_HISTORY = 20;
+const HISTORY_KEY = 'chevron-lists.renameHistory';
 const history: RenameHistoryEntry[] = [];
+let extContext: vscode.ExtensionContext | undefined;
+
+export function initRenameHistory(context: vscode.ExtensionContext): void {
+    extContext = context;
+    const stored = context.workspaceState.get<RenameHistoryEntry[]>(HISTORY_KEY, []);
+    history.length = 0;
+    for (const entry of stored.slice(0, MAX_HISTORY)) {
+        if (entry && typeof entry.from === 'string' && typeof entry.to === 'string') {
+            history.push({
+                from: entry.from,
+                to: entry.to,
+                at: typeof entry.at === 'number' ? entry.at : Date.now(),
+                file: typeof entry.file === 'string' ? entry.file : '',
+            });
+        }
+    }
+}
+
+async function persistHistory(): Promise<void> {
+    if (!extContext) { return; }
+    await extContext.workspaceState.update(HISTORY_KEY, [...history]);
+}
 
 export function recordRename(from: string, to: string, file: string): void {
     history.unshift({ from, to, at: Date.now(), file });
     if (history.length > MAX_HISTORY) { history.length = MAX_HISTORY; }
+    void persistHistory();
 }
 
 export function getRenameHistory(): readonly RenameHistoryEntry[] {
@@ -22,6 +46,7 @@ export function getRenameHistory(): readonly RenameHistoryEntry[] {
 
 export function clearRenameHistory(): void {
     history.length = 0;
+    void persistHistory();
 }
 
 function formatWhen(at: number): string {
