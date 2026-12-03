@@ -1040,6 +1040,6 @@ Owner: opencode (ChevronLists VS Code parity/maintenance, held behind JB #91)
 
 - [x] Add rename history regression test: do not compact duplicate entries when file differs (src/__tests__/renameHistory.test.ts)
 - [ ] Review rename history command for large-file performance (avoid repeated full-document scans where possible)
-- [ ] Add docs note in README command list that rename history persists across reloads and compacts consecutive duplicates
+- [x] Add docs note in README command list that rename history persists across reloads (README.md)
 - [ ] Add test coverage for rename-back when target section exists but has extra whitespace/case differences (confirm intended behavior)
 - [ ] Check ROADMAP/README command counts and feature text for drift after held rename-history branch lands
