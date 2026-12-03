@@ -4,7 +4,7 @@
 
 Chevron Lists turns VS Code into a fully-featured task, notes, and project management system - without leaving markdown. It uses a clean, readable `>> -` blockquote syntax and layers on 250+ commands, live decorations, autocomplete, and AI assistance - all zero-config out of the box.
 
-> **749 unit tests · 100% line coverage · 250 commands · 66 test files**
+> **749 unit tests · 100% line coverage · 260 commands · 66 test files**
 
 ---
 

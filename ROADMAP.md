@@ -1042,4 +1042,4 @@ Owner: opencode (ChevronLists VS Code parity/maintenance, held behind JB #91)
 - [ ] Review rename history command for large-file performance (avoid repeated full-document scans where possible)
 - [x] Add docs note in README command list that rename history persists across reloads (README.md)
 - [ ] Add test coverage for rename-back when target section exists but has extra whitespace/case differences (confirm intended behavior)
-- [ ] Check ROADMAP/README command counts and feature text for drift after held rename-history branch lands
+- [x] Check README command count drift (package.json 260 commands; updated README badge from 250 to 260)
