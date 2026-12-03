@@ -35,6 +35,7 @@ async function persistHistory(): Promise<void> {
 }
 
 export function recordRename(from: string, to: string, file: string): void {
+    if (from === to) { return; }
     const top = history[0];
     if (top && top.from === from && top.to === to && top.file === file) {
         top.at = Date.now();

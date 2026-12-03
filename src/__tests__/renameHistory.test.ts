@@ -180,4 +180,9 @@ describe('rename history', () => {
         expect(getRenameHistory()).toHaveLength(0);
         expect(store.get('chevron-lists.renameHistory')).toEqual([]);
     });
+
+    it('ignores no-op renames where from and to are identical', () => {
+        recordRename('Same', 'Same', 'test.md');
+        expect(getRenameHistory()).toHaveLength(0);
+    });
 });
