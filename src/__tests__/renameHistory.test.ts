@@ -185,4 +185,29 @@ describe('rename history', () => {
         recordRename('Same', 'Same', 'test.md');
         expect(getRenameHistory()).toHaveLength(0);
     });
+
+    it('ignores malformed persisted entries on init and only considers first MAX_HISTORY stored entries', async () => {
+        const store = new Map<string, unknown>();
+        store.set('chevron-lists.renameHistory', [
+            { from: 'A', to: 'B', at: 1, file: 'a.md' },
+            { from: 123, to: 'C', at: 2, file: 'bad.md' },
+            null,
+            { from: 'D', to: 'E' },
+            ...Array.from({ length: 25 }, (_, i) => ({ from: `F${i}`, to: `G${i}`, at: i, file: 'f.md' })),
+        ]);
+        const ctx = {
+            workspaceState: {
+                get: <T>(key: string, defaultValue: T): T => (store.has(key) ? store.get(key) as T : defaultValue),
+                update: async (key: string, value: unknown) => { store.set(key, value); },
+            },
+        } as unknown as vscode.ExtensionContext;
+
+        initRenameHistory(ctx);
+        const history = getRenameHistory();
+        // init slices stored to MAX_HISTORY (20) before filtering malformed entries
+        expect(history.length).toBe(18);
+        expect(history[0].from).toBe('A');
+        expect(history.some(e => e.from === 'D' && e.to === 'E')).toBe(true);
+        expect(history.every(e => typeof e.from === 'string' && typeof e.to === 'string')).toBe(true);
+    });
 });
