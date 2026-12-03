@@ -130,6 +130,14 @@ describe('rename history', () => {
         expect(getRenameHistory()[0].to).toBe('B');
     });
 
+    it('does not compact duplicate rename entries when file differs', () => {
+        recordRename('A', 'B', 'one.md');
+        recordRename('A', 'B', 'two.md');
+        expect(getRenameHistory()).toHaveLength(2);
+        expect(getRenameHistory()[0].file).toBe('two.md');
+        expect(getRenameHistory()[1].file).toBe('one.md');
+    });
+
     it('restores and persists rename history through workspaceState', async () => {
         const store = new Map<string, unknown>();
         const ctx = {
