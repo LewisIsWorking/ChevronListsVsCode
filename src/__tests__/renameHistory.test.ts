@@ -328,6 +328,11 @@ describe('rename history', () => {
         expect(getRenameHistory()[0].from).toBe('Ok');
     });
 
+    it('ignores recordRename when from and to are the same', () => {
+        recordRename('Same', 'Same', 'f.md');
+        expect(getRenameHistory()).toHaveLength(0);
+    });
+
     it('defaults missing/non-number at and missing/non-string file on init', async () => {
         const realNow = Date.now;
         Date.now = () => 7777;

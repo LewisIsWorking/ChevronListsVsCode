@@ -1053,6 +1053,6 @@ Owner: opencode (ChevronLists VS Code parity/maintenance, held behind JB #91)
 - [x] Add test for rename-back with no links updated showing plain renamed-back message
 - [x] Add test for initRenameHistory with empty stored array yielding empty history
 - [x] Add test for clearRenameHistory persisting empty array to workspaceState
-- [ ] Add test for recordRename ignoring same from/to name
+- [x] Add test for recordRename ignoring same from/to name
 - [ ] Add test for getRenameHistory returning newest-first order
 - [x] Add rename history copy test for names containing special characters and brackets
