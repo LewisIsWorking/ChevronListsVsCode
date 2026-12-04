@@ -344,6 +344,16 @@ describe('rename history', () => {
         expect(history[1].to).toBe('B');
     });
 
+    it('caps rename history at MAX_HISTORY entries', () => {
+        for (let i = 0; i < 25; i++) {
+            recordRename(`From${i}`, `To${i}`, `f${i}.md`);
+        }
+        const history = getRenameHistory();
+        expect(history).toHaveLength(20);
+        expect(history[0]).toMatchObject({ from: 'From24', to: 'To24', file: 'f24.md' });
+        expect(history[19]).toMatchObject({ from: 'From5', to: 'To5', file: 'f5.md' });
+    });
+
     it('defaults missing/non-number at and missing/non-string file on init', async () => {
         const realNow = Date.now;
         Date.now = () => 7777;
