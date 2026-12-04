@@ -103,6 +103,23 @@ describe('rename history', () => {
         expect(mock.recorded.info).toContain('CL: Copied "FirstNew"');
     });
 
+    it('renames back using selected older entry when history has multiple entries', async () => {
+        const h = openEditor(['> FirstNew', '> SecondNew', '>> - see [[FirstNew]]'], { cursor: 0 });
+        recordRename('FirstOld', 'FirstNew', 'test.md');
+        recordRename('SecondOld', 'SecondNew', 'test.md');
+        const history = getRenameHistory();
+        expect(history[0].from).toBe('SecondOld');
+        expect(history[1].from).toBe('FirstOld');
+
+        mock.queued.quickPick.push({ entry: history[1] });
+        mock.queued.quickPick.push({ action: 'undo' });
+        await onShowRenameHistory();
+
+        expect(h.lines()).toEqual(['> FirstOld', '> SecondNew', '>> - see [[FirstOld]]']);
+        expect(getRenameHistory()[0].from).toBe('FirstNew');
+        expect(getRenameHistory()[0].to).toBe('FirstOld');
+    });
+
     it('renames back from a selected history entry in the active file', async () => {
         const h = openEditor(['> Old', '>> - see [[Old]]'], { cursor: 0 });
         mock.queued.inputBox.push('New');
