@@ -1060,5 +1060,6 @@ Owner: opencode (ChevronLists VS Code parity/maintenance, held behind JB #91)
 - [x] Add test for initRenameHistory capping stored entries at MAX_HISTORY
 - [x] Add test for initRenameHistory dropping null/primitive stored entries
 - [x] Add test for recordRename ignoring same from/to even when file differs
-- [ ] Add test for rename-back showing not-found message when selected section is missing
+- [x] Add test for rename-back showing not-found message when selected section is missing
+- [ ] Add test for rename-back showing no-headers message when active file has no chevron headers
 - [x] Add rename history copy test for names containing special characters and brackets

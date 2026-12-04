@@ -258,6 +258,16 @@ describe('rename history', () => {
         expect(mock.recorded.info).toContain('CL: Open a markdown file to rename back');
     });
 
+    it('shows not-found message when selected section is missing during rename-back', async () => {
+        const h = openEditor(['> Something Else', '>> - item'], { cursor: 0 });
+        recordRename('Old', 'New', 'test.md');
+        mock.queued.quickPick.push({ entry: getRenameHistory()[0] });
+        mock.queued.quickPick.push({ action: 'undo' });
+        await onShowRenameHistory();
+        expect(h.lines()).toEqual(['> Something Else', '>> - item']);
+        expect(mock.recorded.info).toContain('CL: Could not find section "New" in the active file');
+    });
+
     it('persists empty history when cleared', async () => {
         const store = new Map<string, unknown>();
         const ctx = {
