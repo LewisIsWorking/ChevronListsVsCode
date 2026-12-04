@@ -206,6 +206,22 @@ describe('rename history', () => {
         expect(getRenameHistory()[0].to).toBe('Y');
     });
 
+    it('preserves valid at/file fields exactly on init', async () => {
+        const store = new Map<string, unknown>();
+        store.set('chevron-lists.renameHistory', [
+            { from: 'A', to: 'B', at: 123456, file: 'C:\\notes\\file.md' },
+        ]);
+        const ctx = {
+            workspaceState: {
+                get: <T>(key: string, defaultValue: T): T => (store.has(key) ? store.get(key) as T : defaultValue),
+                update: async (key: string, value: unknown) => { store.set(key, value); },
+            },
+        } as unknown as vscode.ExtensionContext;
+        initRenameHistory(ctx);
+        expect(getRenameHistory()).toHaveLength(1);
+        expect(getRenameHistory()[0]).toEqual({ from: 'A', to: 'B', at: 123456, file: 'C:\\notes\\file.md' });
+    });
+
     it('shows a message when rename-back is requested without an active markdown editor', async () => {
         recordRename('Old', 'New', 'test.md');
         deactivate(); // no active editor

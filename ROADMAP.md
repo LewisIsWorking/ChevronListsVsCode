@@ -1045,5 +1045,9 @@ Owner: opencode (ChevronLists VS Code parity/maintenance, held behind JB #91)
 - [x] Check README command count drift (package.json 260 commands; updated README badge from 250 to 260)
 - [x] Guard rename history against empty/whitespace from/to names on record/init with regression test
 - [x] Add Show Rename History test for action-picker cancel (no side effects)
-- [ ] Verify Show Rename History command naming consistency across package.json, README, docs/commands.md, CHANGELOG
+- [x] Verify Show Rename History command naming consistency across package.json, README, docs/commands.md, CHANGELOG
+- [x] Add test that initRenameHistory preserves valid at/file fields exactly
+- [ ] Add test for Show Rename History rename-back reporting link update count message
+- [ ] Add test that consecutive duplicate recordRename refreshes timestamp (compaction updates at)
+- [ ] Add guard test for initRenameHistory with missing/non-string file and missing/non-number at defaults
 - [x] Add rename history copy test for names containing special characters and brackets
