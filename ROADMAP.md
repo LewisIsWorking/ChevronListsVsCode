@@ -1039,7 +1039,7 @@
 Owner: opencode (ChevronLists VS Code parity/maintenance, held behind JB #91)
 
 - [x] Add rename history regression test: do not compact duplicate entries when file differs (src/__tests__/renameHistory.test.ts)
-- [ ] Review rename history command for large-file performance (avoid repeated full-document scans where possible)
+- [x] Reviewed rename history performance: rename-back uses one scan to find header and one edit pass for link updates (unavoidable for full-doc link rewrite); no safe low-risk change identified now
 - [x] Add docs note in README command list that rename history persists across reloads (README.md)
 - [x] Add test coverage for rename-back case/internal-whitespace mismatch (exact header match required; documented in renameHistory test)
 - [x] Check README command count drift (package.json 260 commands; updated README badge from 250 to 260)
