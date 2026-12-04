@@ -54,6 +54,20 @@ describe('rename history', () => {
         expect(mock.recorded.info).toContain('CL: Copied "New"');
     });
 
+    it('does nothing when rename history action picker is cancelled', async () => {
+        const h = openEditor(['> Old', '>> - item'], { cursor: 0 });
+        mock.queued.inputBox.push('New');
+        await onRenameSection();
+        const before = h.lines();
+        mock.queued.quickPick.push({ entry: getRenameHistory()[0] });
+        mock.queued.quickPick.push(undefined); // cancel action
+        await onShowRenameHistory();
+        expect(h.lines()).toEqual(before);
+        expect(mock.recorded.clipboard).toBe('');
+        expect(mock.recorded.info).not.toContain('CL: Copied "Old"');
+        expect(mock.recorded.info).not.toContain('CL: Copied "New"');
+    });
+
     it('renames back from a selected history entry in the active file', async () => {
         const h = openEditor(['> Old', '>> - see [[Old]]'], { cursor: 0 });
         mock.queued.inputBox.push('New');
