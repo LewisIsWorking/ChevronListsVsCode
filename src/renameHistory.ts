@@ -18,7 +18,7 @@ export function initRenameHistory(context: vscode.ExtensionContext): void {
     const stored = context.workspaceState.get<RenameHistoryEntry[]>(HISTORY_KEY, []);
     history.length = 0;
     for (const entry of stored.slice(0, MAX_HISTORY)) {
-        if (entry && typeof entry.from === 'string' && typeof entry.to === 'string') {
+        if (entry && typeof entry.from === 'string' && typeof entry.to === 'string' && entry.from.trim() && entry.to.trim()) {
             history.push({
                 from: entry.from,
                 to: entry.to,
@@ -35,7 +35,7 @@ async function persistHistory(): Promise<void> {
 }
 
 export function recordRename(from: string, to: string, file: string): void {
-    if (from === to) { return; }
+    if (!from.trim() || !to.trim() || from === to) { return; }
     const top = history[0];
     if (top && top.from === from && top.to === to && top.file === file) {
         top.at = Date.now();

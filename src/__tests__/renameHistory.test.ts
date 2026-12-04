@@ -232,4 +232,28 @@ describe('rename history', () => {
         expect(history.some(e => e.from === 'D' && e.to === 'E')).toBe(true);
         expect(history.every(e => typeof e.from === 'string' && typeof e.to === 'string')).toBe(true);
     });
+
+    it('ignores empty or whitespace-only rename names on record and init', async () => {
+        recordRename('', 'B', 'f.md');
+        recordRename('A', '', 'f.md');
+        recordRename('   ', 'B', 'f.md');
+        recordRename('A', '   ', 'f.md');
+        expect(getRenameHistory()).toHaveLength(0);
+
+        const store = new Map<string, unknown>();
+        store.set('chevron-lists.renameHistory', [
+            { from: '', to: 'B', at: 1, file: 'f.md' },
+            { from: 'A', to: '  ', at: 2, file: 'f.md' },
+            { from: 'Ok', to: 'Fine', at: 3, file: 'f.md' },
+        ]);
+        const ctx = {
+            workspaceState: {
+                get: <T>(key: string, defaultValue: T): T => (store.has(key) ? store.get(key) as T : defaultValue),
+                update: async (key: string, value: unknown) => { store.set(key, value); },
+            },
+        } as unknown as vscode.ExtensionContext;
+        initRenameHistory(ctx);
+        expect(getRenameHistory()).toHaveLength(1);
+        expect(getRenameHistory()[0].from).toBe('Ok');
+    });
 });
