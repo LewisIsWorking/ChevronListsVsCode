@@ -1055,5 +1055,6 @@ Owner: opencode (ChevronLists VS Code parity/maintenance, held behind JB #91)
 - [x] Add test for clearRenameHistory persisting empty array to workspaceState
 - [x] Add test for recordRename ignoring same from/to name
 - [x] Add test for getRenameHistory returning newest-first order
-- [ ] Add test for clearRenameHistory on already-empty history being idempotent
+- [x] Add test for clearRenameHistory on already-empty history being idempotent
+- [ ] Add test for recordRename capping history at MAX_HISTORY
 - [x] Add rename history copy test for names containing special characters and brackets
