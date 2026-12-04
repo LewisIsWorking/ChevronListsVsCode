@@ -1048,6 +1048,6 @@ Owner: opencode (ChevronLists VS Code parity/maintenance, held behind JB #91)
 - [x] Verify Show Rename History command naming consistency across package.json, README, docs/commands.md, CHANGELOG
 - [x] Add test that initRenameHistory preserves valid at/file fields exactly
 - [ ] Add test for Show Rename History rename-back reporting link update count message
-- [ ] Add test that consecutive duplicate recordRename refreshes timestamp (compaction updates at)
+- [x] Add test that consecutive duplicate recordRename refreshes timestamp (compaction updates at)
 - [ ] Add guard test for initRenameHistory with missing/non-string file and missing/non-number at defaults
 - [x] Add rename history copy test for names containing special characters and brackets

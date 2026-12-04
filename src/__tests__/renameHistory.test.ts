@@ -172,6 +172,20 @@ describe('rename history', () => {
         expect(getRenameHistory()[0].to).toBe('B');
     });
 
+    it('refreshes timestamp when compacting a consecutive duplicate rename', () => {
+        const realNow = Date.now;
+        Date.now = () => 1000;
+        try {
+            recordRename('A', 'B', 'f.md');
+            Date.now = () => 2000;
+            recordRename('A', 'B', 'f.md');
+            expect(getRenameHistory()).toHaveLength(1);
+            expect(getRenameHistory()[0].at).toBe(2000);
+        } finally {
+            Date.now = realNow;
+        }
+    });
+
     it('does not compact duplicate rename entries when file differs', () => {
         recordRename('A', 'B', 'one.md');
         recordRename('A', 'B', 'two.md');
