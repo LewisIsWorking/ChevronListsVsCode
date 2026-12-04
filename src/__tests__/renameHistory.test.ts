@@ -68,6 +68,17 @@ describe('rename history', () => {
         expect(mock.recorded.info).not.toContain('CL: Copied "New"');
     });
 
+    it('does nothing when rename history picker is cancelled', async () => {
+        const h = openEditor(['> Old', '>> - item'], { cursor: 0 });
+        recordRename('Old', 'New', 'test.md');
+        const before = h.lines();
+        mock.queued.quickPick.push(undefined); // cancel history picker
+        await onShowRenameHistory();
+        expect(h.lines()).toEqual(before);
+        expect(mock.recorded.clipboard).toBe('');
+        expect(mock.recorded.info).toEqual([]);
+    });
+
     it('copies exact names with special characters and brackets', async () => {
         openEditor(['> S'], { cursor: 0 });
         recordRename('Plan [v2] (draft)', 'Plan [v3] C# / C++', 'test.md');

@@ -1064,5 +1064,6 @@ Owner: opencode (ChevronLists VS Code parity/maintenance, held behind JB #91)
 - [x] Add test for rename-back showing no-headers message when active file has no chevron headers
 - [x] Add test for copy action using selected entry when history has multiple entries
 - [x] Add test for rename-back using selected older entry when history has multiple entries
-- [ ] Add test for onShowRenameHistory no-op when history picker is cancelled
+- [x] Add test for onShowRenameHistory no-op when history picker is cancelled
+- [ ] Add test for initRenameHistory with missing workspaceState key using default empty history
 - [x] Add rename history copy test for names containing special characters and brackets
