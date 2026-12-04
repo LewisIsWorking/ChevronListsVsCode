@@ -268,6 +268,16 @@ describe('rename history', () => {
         expect(mock.recorded.info).toContain('CL: Could not find section "New" in the active file');
     });
 
+    it('shows no-headers message when active file has no chevron headers during rename-back', async () => {
+        const h = openEditor(['plain text', 'no headers here'], { cursor: 0 });
+        recordRename('Old', 'New', 'test.md');
+        mock.queued.quickPick.push({ entry: getRenameHistory()[0] });
+        mock.queued.quickPick.push({ action: 'undo' });
+        await onShowRenameHistory();
+        expect(h.lines()).toEqual(['plain text', 'no headers here']);
+        expect(mock.recorded.info).toContain('CL: No section headers found in the active file');
+    });
+
     it('persists empty history when cleared', async () => {
         const store = new Map<string, unknown>();
         const ctx = {
