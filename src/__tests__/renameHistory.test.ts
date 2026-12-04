@@ -409,6 +409,25 @@ describe('rename history', () => {
         expect(history[19]).toEqual({ from: 'F19', to: 'T19', at: 20, file: 'f19.md' });
     });
 
+    it('drops null and primitive stored entries on init', async () => {
+        const store = new Map<string, unknown>();
+        store.set('chevron-lists.renameHistory', [
+            null,
+            42,
+            'bad',
+            true,
+            { from: 'Ok', to: 'Fine', at: 3, file: 'f.md' },
+        ]);
+        const ctx = {
+            workspaceState: {
+                get: <T>(key: string, defaultValue: T): T => (store.has(key) ? store.get(key) as T : defaultValue),
+                update: async (key: string, value: unknown) => { store.set(key, value); },
+            },
+        } as unknown as vscode.ExtensionContext;
+        initRenameHistory(ctx);
+        expect(getRenameHistory()).toEqual([{ from: 'Ok', to: 'Fine', at: 3, file: 'f.md' }]);
+    });
+
     it('persists empty array to workspaceState when history is cleared', async () => {
         const store = new Map<string, unknown>();
         const ctx = {

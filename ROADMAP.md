@@ -1058,5 +1058,6 @@ Owner: opencode (ChevronLists VS Code parity/maintenance, held behind JB #91)
 - [x] Add test for clearRenameHistory on already-empty history being idempotent
 - [x] Add test for recordRename capping history at MAX_HISTORY
 - [x] Add test for initRenameHistory capping stored entries at MAX_HISTORY
-- [ ] Add test for initRenameHistory dropping null/primitive stored entries
+- [x] Add test for initRenameHistory dropping null/primitive stored entries
+- [ ] Add test for recordRename ignoring same from/to even when file differs
 - [x] Add rename history copy test for names containing special characters and brackets
