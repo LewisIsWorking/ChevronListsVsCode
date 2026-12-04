@@ -352,4 +352,17 @@ describe('rename history', () => {
             Date.now = realNow;
         }
     });
+
+    it('yields empty history when stored array is empty', async () => {
+        const store = new Map<string, unknown>();
+        store.set('chevron-lists.renameHistory', []);
+        const ctx = {
+            workspaceState: {
+                get: <T>(key: string, defaultValue: T): T => (store.has(key) ? store.get(key) as T : defaultValue),
+                update: async (key: string, value: unknown) => { store.set(key, value); },
+            },
+        } as unknown as vscode.ExtensionContext;
+        initRenameHistory(ctx);
+        expect(getRenameHistory()).toEqual([]);
+    });
 });
