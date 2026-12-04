@@ -82,6 +82,27 @@ describe('rename history', () => {
         expect(mock.recorded.clipboard).toBe('Plan [v3] C# / C++');
     });
 
+    it('copies from the selected entry when history has multiple entries', async () => {
+        openEditor(['> S'], { cursor: 0 });
+        recordRename('FirstOld', 'FirstNew', 'a.md');
+        recordRename('SecondOld', 'SecondNew', 'b.md');
+        const history = getRenameHistory();
+        expect(history[0].from).toBe('SecondOld');
+        expect(history[1].from).toBe('FirstOld');
+
+        mock.queued.quickPick.push({ entry: history[1] });
+        mock.queued.quickPick.push({ action: 'copy-old' });
+        await onShowRenameHistory();
+        expect(mock.recorded.clipboard).toBe('FirstOld');
+        expect(mock.recorded.info).toContain('CL: Copied "FirstOld"');
+
+        mock.queued.quickPick.push({ entry: history[1] });
+        mock.queued.quickPick.push({ action: 'copy-new' });
+        await onShowRenameHistory();
+        expect(mock.recorded.clipboard).toBe('FirstNew');
+        expect(mock.recorded.info).toContain('CL: Copied "FirstNew"');
+    });
+
     it('renames back from a selected history entry in the active file', async () => {
         const h = openEditor(['> Old', '>> - see [[Old]]'], { cursor: 0 });
         mock.queued.inputBox.push('New');
