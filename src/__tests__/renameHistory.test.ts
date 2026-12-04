@@ -365,4 +365,20 @@ describe('rename history', () => {
         initRenameHistory(ctx);
         expect(getRenameHistory()).toEqual([]);
     });
+
+    it('persists empty array to workspaceState when history is cleared', async () => {
+        const store = new Map<string, unknown>();
+        const ctx = {
+            workspaceState: {
+                get: <T>(key: string, defaultValue: T): T => (store.has(key) ? store.get(key) as T : defaultValue),
+                update: async (key: string, value: unknown) => { store.set(key, value); },
+            },
+        } as unknown as vscode.ExtensionContext;
+        initRenameHistory(ctx);
+        recordRename('A', 'B', 'f.md');
+        expect(getRenameHistory()).toHaveLength(1);
+        clearRenameHistory();
+        expect(getRenameHistory()).toHaveLength(0);
+        expect(store.get('chevron-lists.renameHistory')).toEqual([]);
+    });
 });
