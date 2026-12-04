@@ -79,6 +79,18 @@ describe('rename history', () => {
         expect(mock.recorded.info).toEqual([]);
     });
 
+    it('uses default empty history when workspaceState key is missing on init', async () => {
+        const ctx = {
+            workspaceState: {
+                get: <T>(key: string, defaultValue: T): T => (store.has(key) ? store.get(key) as T : defaultValue),
+                update: async (key: string, value: unknown) => { store.set(key, value); },
+            },
+        } as unknown as vscode.ExtensionContext;
+        const store = new Map<string, unknown>();
+        initRenameHistory(ctx);
+        expect(getRenameHistory()).toEqual([]);
+    });
+
     it('copies exact names with special characters and brackets', async () => {
         openEditor(['> S'], { cursor: 0 });
         recordRename('Plan [v2] (draft)', 'Plan [v3] C# / C++', 'test.md');
