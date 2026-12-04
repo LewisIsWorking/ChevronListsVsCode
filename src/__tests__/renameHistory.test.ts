@@ -333,6 +333,12 @@ describe('rename history', () => {
         expect(getRenameHistory()).toHaveLength(0);
     });
 
+    it('ignores recordRename when from and to are the same even if file differs', () => {
+        recordRename('Same', 'Same', 'a.md');
+        recordRename('Same', 'Same', 'b.md');
+        expect(getRenameHistory()).toHaveLength(0);
+    });
+
     it('returns rename history in newest-first order', () => {
         recordRename('A', 'B', 'f.md');
         recordRename('C', 'D', 'f.md');
