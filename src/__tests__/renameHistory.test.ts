@@ -392,6 +392,23 @@ describe('rename history', () => {
         expect(getRenameHistory()).toEqual([]);
     });
 
+    it('caps stored rename history at MAX_HISTORY on init', async () => {
+        const store = new Map<string, unknown>();
+        const entries = Array.from({ length: 25 }, (_, i) => ({ from: `F${i}`, to: `T${i}`, at: i + 1, file: `f${i}.md` }));
+        store.set('chevron-lists.renameHistory', entries);
+        const ctx = {
+            workspaceState: {
+                get: <T>(key: string, defaultValue: T): T => (store.has(key) ? store.get(key) as T : defaultValue),
+                update: async (key: string, value: unknown) => { store.set(key, value); },
+            },
+        } as unknown as vscode.ExtensionContext;
+        initRenameHistory(ctx);
+        const history = getRenameHistory();
+        expect(history).toHaveLength(20);
+        expect(history[0]).toEqual({ from: 'F0', to: 'T0', at: 1, file: 'f0.md' });
+        expect(history[19]).toEqual({ from: 'F19', to: 'T19', at: 20, file: 'f19.md' });
+    });
+
     it('persists empty array to workspaceState when history is cleared', async () => {
         const store = new Map<string, unknown>();
         const ctx = {
