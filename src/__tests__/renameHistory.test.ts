@@ -91,6 +91,20 @@ describe('rename history', () => {
         expect(mock.recorded.info).toContain('CL: Could not find section "New" in the active file');
     });
 
+    it('does not rename back when header differs by case or internal whitespace (exact match required)', async () => {
+        const h = openEditor(['> Old', '>> - item'], { cursor: 0 });
+        mock.queued.inputBox.push('New Name');
+        await onRenameSection();
+        expect(h.lines()[0]).toBe('> New Name');
+
+        // Change header to different case/spacing; rename-back should not match
+        openEditor(['> new name', '>> - item'], { cursor: 0 });
+        mock.queued.quickPick.push({ entry: getRenameHistory()[0] });
+        mock.queued.quickPick.push({ action: 'undo' });
+        await onShowRenameHistory();
+        expect(mock.recorded.info).toContain('CL: Could not find section "New Name" in the active file');
+    });
+
     it('supports undo-redo cycle through rename history', async () => {
         const h = openEditor(['> Alpha', '>> - see [[Alpha]]'], { cursor: 0 });
         mock.queued.inputBox.push('Beta');
