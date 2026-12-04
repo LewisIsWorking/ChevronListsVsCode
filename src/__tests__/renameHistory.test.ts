@@ -93,6 +93,7 @@ describe('rename history', () => {
         expect(h.lines()).toEqual(['> Old', '>> - see [[Old]]']);
         expect(getRenameHistory()[0].from).toBe('New');
         expect(getRenameHistory()[0].to).toBe('Old');
+        expect(mock.recorded.info).toContain('CL: Renamed back to "Old" - updated 1 link');
     });
 
     it('shows a clear message when active file has no headers for rename-back', async () => {
