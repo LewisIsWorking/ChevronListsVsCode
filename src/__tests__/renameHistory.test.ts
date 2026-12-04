@@ -333,6 +333,17 @@ describe('rename history', () => {
         expect(getRenameHistory()).toHaveLength(0);
     });
 
+    it('returns rename history in newest-first order', () => {
+        recordRename('A', 'B', 'f.md');
+        recordRename('C', 'D', 'f.md');
+        const history = getRenameHistory();
+        expect(history).toHaveLength(2);
+        expect(history[0].from).toBe('C');
+        expect(history[0].to).toBe('D');
+        expect(history[1].from).toBe('A');
+        expect(history[1].to).toBe('B');
+    });
+
     it('defaults missing/non-number at and missing/non-string file on init', async () => {
         const realNow = Date.now;
         Date.now = () => 7777;
