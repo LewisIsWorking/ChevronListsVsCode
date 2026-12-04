@@ -96,6 +96,18 @@ describe('rename history', () => {
         expect(mock.recorded.info).toContain('CL: Renamed back to "Old" - updated 1 link');
     });
 
+    it('rename-back with no links updated shows plain renamed-back message', async () => {
+        const h = openEditor(['> Alpha', '>> - plain item'], { cursor: 0 });
+        mock.queued.inputBox.push('Beta');
+        await onRenameSection();
+        mock.queued.quickPick.push({ entry: getRenameHistory()[0] });
+        mock.queued.quickPick.push({ action: 'undo' });
+        await onShowRenameHistory();
+        expect(h.lines()[0]).toBe('> Alpha');
+        expect(mock.recorded.info).toContain('CL: Renamed back to "Alpha"');
+        expect(mock.recorded.info.some(m => m.includes('updated') && m.includes('link'))).toBe(false);
+    });
+
     it('shows a clear message when active file has no headers for rename-back', async () => {
         openEditor(['> Old', '>> - item'], { cursor: 0 });
         mock.queued.inputBox.push('New');
@@ -314,5 +326,30 @@ describe('rename history', () => {
         initRenameHistory(ctx);
         expect(getRenameHistory()).toHaveLength(1);
         expect(getRenameHistory()[0].from).toBe('Ok');
+    });
+
+    it('defaults missing/non-number at and missing/non-string file on init', async () => {
+        const realNow = Date.now;
+        Date.now = () => 7777;
+        try {
+            const store = new Map<string, unknown>();
+            store.set('chevron-lists.renameHistory', [
+                { from: 'A', to: 'B', at: 'bad', file: 123 },
+                { from: 'C', to: 'D' } as unknown as { from: string; to: string; at: number; file: string },
+            ]);
+            const ctx = {
+                workspaceState: {
+                    get: <T>(key: string, defaultValue: T): T => (store.has(key) ? store.get(key) as T : defaultValue),
+                    update: async (key: string, value: unknown) => { store.set(key, value); },
+                },
+            } as unknown as vscode.ExtensionContext;
+            initRenameHistory(ctx);
+            expect(getRenameHistory()).toEqual([
+                { from: 'A', to: 'B', at: 7777, file: '' },
+                { from: 'C', to: 'D', at: 7777, file: '' },
+            ]);
+        } finally {
+            Date.now = realNow;
+        }
     });
 });

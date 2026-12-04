@@ -1049,5 +1049,8 @@ Owner: opencode (ChevronLists VS Code parity/maintenance, held behind JB #91)
 - [x] Add test that initRenameHistory preserves valid at/file fields exactly
 - [x] Add test for Show Rename History rename-back reporting link update count message
 - [x] Add test that consecutive duplicate recordRename refreshes timestamp (compaction updates at)
-- [ ] Add guard test for initRenameHistory with missing/non-string file and missing/non-number at defaults
+- [x] Add guard test for initRenameHistory with missing/non-string file and missing/non-number at defaults
+- [x] Add test for rename-back with no links updated showing plain renamed-back message
+- [ ] Add test for initRenameHistory with empty stored array yielding empty history
+- [ ] Add test for getRenameHistory returning newest-first order
 - [x] Add rename history copy test for names containing special characters and brackets
