@@ -1046,4 +1046,4 @@ Owner: opencode (ChevronLists VS Code parity/maintenance, held behind JB #91)
 - [x] Guard rename history against empty/whitespace from/to names on record/init with regression test
 - [x] Add Show Rename History test for action-picker cancel (no side effects)
 - [ ] Verify Show Rename History command naming consistency across package.json, README, docs/commands.md, CHANGELOG
-- [ ] Add rename history copy test for names containing special characters and brackets
+- [x] Add rename history copy test for names containing special characters and brackets
