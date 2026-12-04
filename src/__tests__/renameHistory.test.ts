@@ -91,6 +91,11 @@ describe('rename history', () => {
         expect(getRenameHistory()).toEqual([]);
     });
 
+    it('stores file field as-is when non-string on recordRename', () => {
+        recordRename('A', 'B', 123);
+        expect(getRenameHistory()[0]).toEqual({ from: 'A', to: 'B', at: expect.any(Number), file: 123 });
+    });
+
     it('copies exact names with special characters and brackets', async () => {
         openEditor(['> S'], { cursor: 0 });
         recordRename('Plan [v2] (draft)', 'Plan [v3] C# / C++', 'test.md');
