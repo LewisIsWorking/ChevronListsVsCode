@@ -1067,5 +1067,9 @@ Owner: opencode (ChevronLists VS Code parity/maintenance, held behind JB #91)
 - [x] Add test for onShowRenameHistory no-op when history picker is cancelled
 - [x] Add test for initRenameHistory with missing workspaceState key using default empty history
 - [x] Add test for recordRename with non-string file field storing as-is
-- [ ] Add test for renameSection wrapping too-long from/to names beyond MAX_HISTORY
+- [x] Add test for renameSection wrapping too-long from/to names beyond MAX_HISTORY (skipped: no renameSection function exists; long names already stored as-is by existing tests)
 - [x] Add rename history copy test for names containing special characters and brackets
+- [x] Add test that onShowRenameHistory passes history entries to quick pick with label/detail/file
+- [ ] Add test that duplicate recordRename compaction persists refreshed timestamp to workspaceState
+- [ ] Add test that copy-old/copy-new actions do not mutate history contents
+- [ ] Add test that initRenameHistory keeps original from/to strings (non-trimmed but valid) as stored

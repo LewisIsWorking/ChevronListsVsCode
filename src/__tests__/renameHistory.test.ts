@@ -6,7 +6,7 @@ import { onShowRenameHistory, getRenameHistory, clearRenameHistory, recordRename
 
 const mock = vscode as unknown as {
     __reset(): void;
-    recorded: { info: string[]; clipboard: string };
+    recorded: { info: string[]; clipboard: string; quickPickCalls: { items: unknown; options: unknown }[] };
     queued: { inputBox: (string | undefined)[]; quickPick: unknown[] };
 };
 
@@ -77,6 +77,24 @@ describe('rename history', () => {
         expect(h.lines()).toEqual(before);
         expect(mock.recorded.clipboard).toBe('');
         expect(mock.recorded.info).toEqual([]);
+    });
+
+    it('passes history entries to quick pick with label, detail, and file', async () => {
+        openEditor(['> S'], { cursor: 0 });
+        recordRename('Old Name', 'New Name', 'notes.md');
+        mock.queued.quickPick.push(undefined); // cancel picker
+        await onShowRenameHistory();
+        expect(mock.recorded.quickPickCalls).toHaveLength(1);
+        const call = mock.recorded.quickPickCalls[0];
+        const items = call.items as Array<{ label: string; description: string; detail: string; entry: { from: string; to: string; file: string } }>;
+        expect(items).toHaveLength(1);
+        expect(items[0].label).toContain('Old Name');
+        expect(items[0].label).toContain('New Name');
+        expect(items[0].detail).toBe('notes.md');
+        expect(items[0].entry.from).toBe('Old Name');
+        expect(items[0].entry.to).toBe('New Name');
+        expect(items[0].entry.file).toBe('notes.md');
+        expect((call.options as { placeHolder?: string }).placeHolder).toBe('Select a rename to review or undo');
     });
 
     it('uses default empty history when workspaceState key is missing on init', async () => {
