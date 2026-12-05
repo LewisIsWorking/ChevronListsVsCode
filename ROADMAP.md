@@ -1082,4 +1082,7 @@ Owner: opencode (ChevronLists VS Code parity/maintenance, held behind JB #91)
 - [x] Add test that onShowRenameHistory rename-back on empty file shows no-headers message
 - [x] Add test that rename-back not-found does not record a new history entry
 - [x] Add test that rename-back on no-headers file does not record a new history entry
-- [ ] Add test that copy actions do not persist workspaceState changes
+- [x] Add test that copy actions do not persist workspaceState changes
+- [ ] Add test that copy-old works when there is no active markdown editor
+- [ ] Add test that copy-new works when there is no active markdown editor
+- [ ] Add test that clearRenameHistory followed by recordRename persists only the new entry

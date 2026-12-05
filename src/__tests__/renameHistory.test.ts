@@ -127,6 +127,34 @@ describe('rename history', () => {
         expect(getRenameHistory()).toEqual(before);
     });
 
+    it('copy actions do not persist workspaceState changes', async () => {
+        const store = new Map<string, unknown>();
+        let updates = 0;
+        const ctx = {
+            workspaceState: {
+                get: <T>(key: string, defaultValue: T): T => (store.has(key) ? store.get(key) as T : defaultValue),
+                update: async (key: string, value: unknown) => { updates++; store.set(key, value); },
+            },
+        } as unknown as vscode.ExtensionContext;
+        initRenameHistory(ctx);
+        recordRename('A', 'B', 'a.md');
+        const updatesAfterRecord = updates;
+
+        openEditor(['> S'], { cursor: 0 });
+        mock.queued.quickPick.push({ entry: getRenameHistory()[0] });
+        mock.queued.quickPick.push({ action: 'copy-old' });
+        await onShowRenameHistory();
+
+        mock.queued.quickPick.push({ entry: getRenameHistory()[0] });
+        mock.queued.quickPick.push({ action: 'copy-new' });
+        await onShowRenameHistory();
+
+        expect(updates).toBe(updatesAfterRecord);
+        const stored = store.get('chevron-lists.renameHistory') as Array<{ from: string; to: string }>;
+        expect(stored).toHaveLength(1);
+        expect(stored[0]).toMatchObject({ from: 'A', to: 'B' });
+    });
+
     it('persists refreshed timestamp when duplicate recordRename compacts', async () => {
         const store = new Map<string, unknown>();
         const ctx = {
