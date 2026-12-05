@@ -543,6 +543,16 @@ describe('rename history', () => {
         expect(mock.recorded.info).toContain('CL: Open a markdown file to rename back');
     });
 
+    it('copies old name when there is no active markdown editor', async () => {
+        recordRename('Old', 'New', 'test.md');
+        deactivate(); // no active editor
+        mock.queued.quickPick.push({ entry: getRenameHistory()[0] });
+        mock.queued.quickPick.push({ action: 'copy-old' });
+        await onShowRenameHistory();
+        expect(mock.recorded.clipboard).toBe('Old');
+        expect(mock.recorded.info).toContain('CL: Copied "Old"');
+    });
+
     it('shows not-found message when selected section is missing during rename-back', async () => {
         const h = openEditor(['> Something Else', '>> - item'], { cursor: 0 });
         recordRename('Old', 'New', 'test.md');
