@@ -1075,5 +1075,5 @@ Owner: opencode (ChevronLists VS Code parity/maintenance, held behind JB #91)
 - [x] Add test that initRenameHistory keeps original from/to strings (non-trimmed but valid) as stored
 - [x] Add test that rename-back persists the reverse rename entry to workspaceState
 - [x] Add test that onShowRenameHistory shows newest-first entries in picker order
-- [ ] Add test that recordRename stores empty-string file as given and persists entry
+- [x] Add test that recordRename stores empty-string file as given and persists entry
 - [ ] Add test that initRenameHistory drops entries with non-string from/to values

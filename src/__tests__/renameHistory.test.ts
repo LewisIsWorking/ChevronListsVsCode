@@ -190,6 +190,24 @@ describe('rename history', () => {
         expect(getRenameHistory()[0]).toEqual({ from: 'A', to: 'B', at: expect.any(Number), file: 123 });
     });
 
+    it('stores empty-string file as given and persists entry', () => {
+        const store = new Map<string, unknown>();
+        const ctx = {
+            workspaceState: {
+                get: <T>(key: string, defaultValue: T): T => (store.has(key) ? store.get(key) as T : defaultValue),
+                update: async (key: string, value: unknown) => { store.set(key, value); },
+            },
+        } as unknown as vscode.ExtensionContext;
+        initRenameHistory(ctx);
+
+        recordRename('A', 'B', '');
+
+        expect(getRenameHistory()[0].file).toBe('');
+        const stored = store.get('chevron-lists.renameHistory') as Array<{ file: string }>;
+        expect(stored).toHaveLength(1);
+        expect(stored[0].file).toBe('');
+    });
+
     it('copies exact names with special characters and brackets', async () => {
         openEditor(['> S'], { cursor: 0 });
         recordRename('Plan [v2] (draft)', 'Plan [v3] C# / C++', 'test.md');
