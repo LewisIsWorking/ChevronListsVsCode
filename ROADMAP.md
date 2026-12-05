@@ -1080,6 +1080,6 @@ Owner: opencode (ChevronLists VS Code parity/maintenance, held behind JB #91)
 - [x] Add test that rename-back records reverse entry using active editor fsPath even when original file differs
 - [x] Add test that recordRename persists a new non-duplicate entry to workspaceState
 - [x] Add test that onShowRenameHistory rename-back on empty file shows no-headers message
-- [ ] Add test that rename-back not-found does not record a new history entry
+- [x] Add test that rename-back not-found does not record a new history entry
 - [ ] Add test that rename-back on no-headers file does not record a new history entry
 - [ ] Add test that copy actions do not persist workspaceState changes
