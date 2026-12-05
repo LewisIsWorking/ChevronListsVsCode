@@ -97,6 +97,36 @@ describe('rename history', () => {
         expect((call.options as { placeHolder?: string }).placeHolder).toBe('Select a rename to review or undo');
     });
 
+    it('persists refreshed timestamp when duplicate recordRename compacts', async () => {
+        const store = new Map<string, unknown>();
+        const ctx = {
+            workspaceState: {
+                get: <T>(key: string, defaultValue: T): T => (store.has(key) ? store.get(key) as T : defaultValue),
+                update: async (key: string, value: unknown) => { store.set(key, value); },
+            },
+        } as unknown as vscode.ExtensionContext;
+        initRenameHistory(ctx);
+
+        const realNow = Date.now;
+        let now = 1000;
+        Date.now = () => now;
+        try {
+            recordRename('A', 'B', 'f.md');
+            now = 2000;
+            recordRename('A', 'B', 'f.md');
+        } finally {
+            Date.now = realNow;
+        }
+
+        const stored = store.get('chevron-lists.renameHistory') as Array<{ from: string; to: string; at: number; file: string }>;
+        expect(stored).toHaveLength(1);
+        expect(stored[0].from).toBe('A');
+        expect(stored[0].to).toBe('B');
+        expect(stored[0].file).toBe('f.md');
+        expect(stored[0].at).toBe(2000);
+        expect(getRenameHistory()[0].at).toBe(2000);
+    });
+
     it('uses default empty history when workspaceState key is missing on init', async () => {
         const ctx = {
             workspaceState: {
