@@ -288,7 +288,7 @@ describe('rename history', () => {
         } as unknown as vscode.ExtensionContext;
         initRenameHistory(ctx);
 
-        const h = openEditor(['> New', '>> - see [[New]]'], { cursor: 0 });
+        openEditor(['> New', '>> - see [[New]]'], { cursor: 0 });
         recordRename('Old', 'New', 'test.md');
         mock.queued.quickPick.push({ entry: getRenameHistory()[0] });
         mock.queued.quickPick.push({ action: 'undo' });
@@ -298,6 +298,28 @@ describe('rename history', () => {
         expect(stored[0].from).toBe('New');
         expect(stored[0].to).toBe('Old');
         expect(stored[0].file.replace(/\\/g, '/')).toBe('C:/tmp/notes.md');
+    });
+
+    it('records reverse rename using active editor fsPath even when original file differs', async () => {
+        const store = new Map<string, unknown>();
+        const ctx = {
+            workspaceState: {
+                get: <T>(key: string, defaultValue: T): T => (store.has(key) ? store.get(key) as T : defaultValue),
+                update: async (key: string, value: unknown) => { store.set(key, value); },
+            },
+        } as unknown as vscode.ExtensionContext;
+        initRenameHistory(ctx);
+
+        openEditor(['> New Name', '>> - item'], { cursor: 0, fileName: 'C:/tmp/other.md' });
+        recordRename('Old Name', 'New Name', 'original.md');
+        mock.queued.quickPick.push({ entry: getRenameHistory()[0] });
+        mock.queued.quickPick.push({ action: 'undo' });
+        await onShowRenameHistory();
+
+        const stored = store.get('chevron-lists.renameHistory') as Array<{ from: string; to: string; file: string }>;
+        expect(stored[0].from).toBe('New Name');
+        expect(stored[0].to).toBe('Old Name');
+        expect(stored[0].file.replace(/\\/g, '/')).toBe('C:/tmp/other.md');
     });
 
     it('renames back from a selected history entry in the active file', async () => {
