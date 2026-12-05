@@ -229,6 +229,28 @@ describe('rename history', () => {
         expect(getRenameHistory()[0].to).toBe('FirstOld');
     });
 
+    it('persists reverse rename entry to workspaceState after rename-back', async () => {
+        const store = new Map<string, unknown>();
+        const ctx = {
+            workspaceState: {
+                get: <T>(key: string, defaultValue: T): T => (store.has(key) ? store.get(key) as T : defaultValue),
+                update: async (key: string, value: unknown) => { store.set(key, value); },
+            },
+        } as unknown as vscode.ExtensionContext;
+        initRenameHistory(ctx);
+
+        const h = openEditor(['> New', '>> - see [[New]]'], { cursor: 0 });
+        recordRename('Old', 'New', 'test.md');
+        mock.queued.quickPick.push({ entry: getRenameHistory()[0] });
+        mock.queued.quickPick.push({ action: 'undo' });
+        await onShowRenameHistory();
+
+        const stored = store.get('chevron-lists.renameHistory') as Array<{ from: string; to: string; file: string }>;
+        expect(stored[0].from).toBe('New');
+        expect(stored[0].to).toBe('Old');
+        expect(stored[0].file.replace(/\\/g, '/')).toBe('C:/tmp/notes.md');
+    });
+
     it('renames back from a selected history entry in the active file', async () => {
         const h = openEditor(['> Old', '>> - see [[Old]]'], { cursor: 0 });
         mock.queued.inputBox.push('New');
