@@ -97,6 +97,19 @@ describe('rename history', () => {
         expect((call.options as { placeHolder?: string }).placeHolder).toBe('Select a rename to review or undo');
     });
 
+    it('shows rename history entries newest-first in picker order', async () => {
+        openEditor(['> S'], { cursor: 0 });
+        recordRename('FirstOld', 'FirstNew', 'a.md');
+        recordRename('SecondOld', 'SecondNew', 'b.md');
+        mock.queued.quickPick.push(undefined); // cancel picker
+        await onShowRenameHistory();
+
+        const call = mock.recorded.quickPickCalls[0];
+        const items = call.items as Array<{ entry: { from: string; to: string; file: string } }>;
+        expect(items.map(i => i.entry.from)).toEqual(['SecondOld', 'FirstOld']);
+        expect(items.map(i => i.entry.to)).toEqual(['SecondNew', 'FirstNew']);
+    });
+
     it('does not mutate history when copy-old or copy-new actions are used', async () => {
         openEditor(['> S'], { cursor: 0 });
         recordRename('A', 'B', 'a.md');
