@@ -97,6 +97,23 @@ describe('rename history', () => {
         expect((call.options as { placeHolder?: string }).placeHolder).toBe('Select a rename to review or undo');
     });
 
+    it('does not mutate history when copy-old or copy-new actions are used', async () => {
+        openEditor(['> S'], { cursor: 0 });
+        recordRename('A', 'B', 'a.md');
+        recordRename('C', 'D', 'b.md');
+        const before = getRenameHistory().map(e => ({ ...e }));
+
+        mock.queued.quickPick.push({ entry: getRenameHistory()[0] });
+        mock.queued.quickPick.push({ action: 'copy-old' });
+        await onShowRenameHistory();
+
+        mock.queued.quickPick.push({ entry: getRenameHistory()[1] });
+        mock.queued.quickPick.push({ action: 'copy-new' });
+        await onShowRenameHistory();
+
+        expect(getRenameHistory()).toEqual(before);
+    });
+
     it('persists refreshed timestamp when duplicate recordRename compacts', async () => {
         const store = new Map<string, unknown>();
         const ctx = {

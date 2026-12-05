@@ -1071,5 +1071,5 @@ Owner: opencode (ChevronLists VS Code parity/maintenance, held behind JB #91)
 - [x] Add rename history copy test for names containing special characters and brackets
 - [x] Add test that onShowRenameHistory passes history entries to quick pick with label/detail/file
 - [x] Add test that duplicate recordRename compaction persists refreshed timestamp to workspaceState
-- [ ] Add test that copy-old/copy-new actions do not mutate history contents
+- [x] Add test that copy-old/copy-new actions do not mutate history contents
 - [ ] Add test that initRenameHistory keeps original from/to strings (non-trimmed but valid) as stored
