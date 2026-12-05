@@ -157,6 +157,23 @@ describe('rename history', () => {
         expect(getRenameHistory()[0].at).toBe(2000);
     });
 
+    it('persists a new non-duplicate recordRename entry to workspaceState', () => {
+        const store = new Map<string, unknown>();
+        const ctx = {
+            workspaceState: {
+                get: <T>(key: string, defaultValue: T): T => (store.has(key) ? store.get(key) as T : defaultValue),
+                update: async (key: string, value: unknown) => { store.set(key, value); },
+            },
+        } as unknown as vscode.ExtensionContext;
+        initRenameHistory(ctx);
+
+        recordRename('Old', 'New', 'notes.md');
+
+        const stored = store.get('chevron-lists.renameHistory') as Array<{ from: string; to: string; file: string }>;
+        expect(stored).toHaveLength(1);
+        expect(stored[0]).toEqual({ from: 'Old', to: 'New', at: expect.any(Number), file: 'notes.md' });
+    });
+
     it('uses default empty history when workspaceState key is missing on init', async () => {
         const ctx = {
             workspaceState: {

@@ -1078,5 +1078,5 @@ Owner: opencode (ChevronLists VS Code parity/maintenance, held behind JB #91)
 - [x] Add test that recordRename stores empty-string file as given and persists entry
 - [x] Add test that initRenameHistory drops entries with non-string from/to values
 - [x] Add test that rename-back records reverse entry using active editor fsPath even when original file differs
-- [ ] Add test that recordRename persists a new non-duplicate entry to workspaceState
+- [x] Add test that recordRename persists a new non-duplicate entry to workspaceState
 - [ ] Add test that onShowRenameHistory rename-back on empty file shows no-headers message
