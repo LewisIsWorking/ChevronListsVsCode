@@ -899,6 +899,39 @@ describe('rename history', () => {
         expect(store.get('chevron-lists.renameHistory')).toEqual([]);
     });
 
+    it('recordRename after init with preloaded entries prepends and persists correctly', async () => {
+        const store = new Map<string, unknown>();
+        const ctx = {
+            workspaceState: {
+                get: <T>(key: string, defaultValue: T): T => (store.has(key) ? store.get(key) as T : defaultValue),
+                update: async (key: string, value: unknown) => { store.set(key, value); },
+            },
+        } as unknown as vscode.ExtensionContext;
+        store.set('chevron-lists.renameHistory', [
+            { from: 'Older', to: 'Old', at: 100, file: 'old.md' },
+            { from: 'Oldest', to: 'OlderStill', at: 50, file: 'oldest.md' },
+        ]);
+        initRenameHistory(ctx);
+        expect(getRenameHistory()).toHaveLength(2);
+
+        recordRename('New', 'Newest', 'new.md');
+
+        const history = getRenameHistory();
+        expect(history).toHaveLength(3);
+        expect(history[0]).toMatchObject({ from: 'New', to: 'Newest', file: 'new.md' });
+        expect(typeof history[0].at).toBe('number');
+        expect(history[1]).toMatchObject({ from: 'Older', to: 'Old', at: 100, file: 'old.md' });
+        expect(history[2]).toMatchObject({ from: 'Oldest', to: 'OlderStill', at: 50, file: 'oldest.md' });
+
+        const stored = store.get('chevron-lists.renameHistory') as Array<{ from: string; to: string; at: number; file: string }>;
+        expect(stored).toHaveLength(3);
+        expect(stored[0].from).toBe('New');
+        expect(stored[0].to).toBe('Newest');
+        expect(stored[0].file).toBe('new.md');
+        expect(stored[1]).toEqual({ from: 'Older', to: 'Old', at: 100, file: 'old.md' });
+        expect(stored[2]).toEqual({ from: 'Oldest', to: 'OlderStill', at: 50, file: 'oldest.md' });
+    });
+
     it('clearRenameHistory followed by recordRename persists only the new entry', async () => {
         const store = new Map<string, unknown>();
         const ctx = {
