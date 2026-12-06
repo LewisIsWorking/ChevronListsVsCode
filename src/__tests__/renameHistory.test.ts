@@ -649,6 +649,29 @@ describe('rename history', () => {
         expect(getRenameHistory()).toEqual(before);
     });
 
+    it('rename-back on non-markdown editor does not persist workspaceState', async () => {
+        const store = new Map<string, unknown>();
+        let updates = 0;
+        const ctx = {
+            workspaceState: {
+                get: <T>(key: string, defaultValue: T): T => (store.has(key) ? store.get(key) as T : defaultValue),
+                update: async (key: string, value: unknown) => { updates++; store.set(key, value); },
+            },
+        } as unknown as vscode.ExtensionContext;
+        initRenameHistory(ctx);
+        recordRename('Old', 'New', 'test.md');
+        const updatesAfterRecord = updates;
+        const storedBefore = JSON.stringify(store.get('chevron-lists.renameHistory'));
+
+        openEditor(['> New', '>> - item'], { cursor: 0, languageId: 'plaintext' });
+        mock.queued.quickPick.push({ entry: getRenameHistory()[0] });
+        mock.queued.quickPick.push({ action: 'undo' });
+        await onShowRenameHistory();
+
+        expect(updates).toBe(updatesAfterRecord);
+        expect(JSON.stringify(store.get('chevron-lists.renameHistory'))).toBe(storedBefore);
+    });
+
     it('copies old name when there is no active markdown editor', async () => {
         recordRename('Old', 'New', 'test.md');
         deactivate(); // no active editor
