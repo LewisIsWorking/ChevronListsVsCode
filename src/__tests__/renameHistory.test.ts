@@ -849,4 +849,31 @@ describe('rename history', () => {
         expect(getRenameHistory()).toHaveLength(0);
         expect(store.get('chevron-lists.renameHistory')).toEqual([]);
     });
+
+    it('clearRenameHistory followed by recordRename persists only the new entry', async () => {
+        const store = new Map<string, unknown>();
+        const ctx = {
+            workspaceState: {
+                get: <T>(key: string, defaultValue: T): T => (store.has(key) ? store.get(key) as T : defaultValue),
+                update: async (key: string, value: unknown) => { store.set(key, value); },
+            },
+        } as unknown as vscode.ExtensionContext;
+        initRenameHistory(ctx);
+        recordRename('Old1', 'New1', 'a.md');
+        recordRename('Old2', 'New2', 'b.md');
+        expect(getRenameHistory()).toHaveLength(2);
+
+        clearRenameHistory();
+        expect(getRenameHistory()).toHaveLength(0);
+        expect(store.get('chevron-lists.renameHistory')).toEqual([]);
+
+        recordRename('Fresh', 'Start', 'c.md');
+        expect(getRenameHistory()).toHaveLength(1);
+        expect(getRenameHistory()[0]).toMatchObject({ from: 'Fresh', to: 'Start', file: 'c.md' });
+        const stored = store.get('chevron-lists.renameHistory') as Array<{ from: string; to: string; file: string }>;
+        expect(stored).toHaveLength(1);
+        expect(stored[0].from).toBe('Fresh');
+        expect(stored[0].to).toBe('Start');
+        expect(stored[0].file).toBe('c.md');
+    });
 });
