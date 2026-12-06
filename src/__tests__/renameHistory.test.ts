@@ -1000,6 +1000,27 @@ describe('rename history', () => {
         expect(store.get('chevron-lists.renameHistory')).toEqual([]);
     });
 
+    it('recordRename after clear then init preserves only persisted empty state', async () => {
+        const store = new Map<string, unknown>();
+        const ctx = {
+            workspaceState: {
+                get: <T>(key: string, defaultValue: T): T => (store.has(key) ? store.get(key) as T : defaultValue),
+                update: async (key: string, value: unknown) => { store.set(key, value); },
+            },
+        } as unknown as vscode.ExtensionContext;
+        initRenameHistory(ctx);
+        recordRename('Old', 'New', 'test.md');
+        expect(getRenameHistory()).toHaveLength(1);
+
+        clearRenameHistory();
+        expect(store.get('chevron-lists.renameHistory')).toEqual([]);
+
+        // Simulate reload: init should read the persisted empty state.
+        initRenameHistory(ctx);
+        expect(getRenameHistory()).toHaveLength(0);
+        expect(store.get('chevron-lists.renameHistory')).toEqual([]);
+    });
+
     it('clearRenameHistory is idempotent on already-empty history', async () => {
         const store = new Map<string, unknown>();
         const ctx = {

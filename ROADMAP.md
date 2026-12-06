@@ -1098,8 +1098,9 @@ Owner: opencode (ChevronLists VS Code parity/maintenance, held behind JB #91)
 - [x] Add test that onShowRenameHistory cancel on action picker leaves history unchanged
 - [x] Add test that rename-back on non-markdown editor does not persist workspaceState
 - [x] Add test that initRenameHistory clamps stored history to MAX_HISTORY entries
-- [ ] Add test that recordRename after clear then init preserves only persisted empty state
+- [x] Add test that recordRename after clear then init preserves only persisted empty state
 - [ ] Add test that recordRename ignores whitespace-only from or to (no persist)
 - [ ] Add test that onShowRenameHistory cancel on history picker leaves history unchanged
 - [ ] Add test that initRenameHistory ignores non-array stored value
 - [ ] Add test that initRenameHistory ignores null stored value
+- [ ] Add test that initRenameHistory ignores undefined stored value (defaults to empty)
