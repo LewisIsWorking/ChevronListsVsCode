@@ -592,6 +592,20 @@ describe('rename history', () => {
         expect(mock.recorded.info).toContain('CL: Open a markdown file to rename back');
     });
 
+    it('rename-back is a no-op when active editor is not markdown', async () => {
+        const h = openEditor(['> New', '>> - item'], { cursor: 0, languageId: 'plaintext' });
+        recordRename('Old', 'New', 'test.md');
+        const before = getRenameHistory().map(e => ({ ...e }));
+
+        mock.queued.quickPick.push({ entry: getRenameHistory()[0] });
+        mock.queued.quickPick.push({ action: 'undo' });
+        await onShowRenameHistory();
+
+        expect(mock.recorded.info).toContain('CL: Open a markdown file to rename back');
+        expect(h.lines()).toEqual(['> New', '>> - item']);
+        expect(getRenameHistory()).toEqual(before);
+    });
+
     it('copies old name when there is no active markdown editor', async () => {
         recordRename('Old', 'New', 'test.md');
         deactivate(); // no active editor
