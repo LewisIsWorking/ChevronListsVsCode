@@ -297,6 +297,28 @@ describe('rename history', () => {
         expect(getRenameHistory()).toEqual([{ from: 'Good', to: 'StillGood', at: 3, file: 'c.md' }]);
     });
 
+    it('initRenameHistory defaults missing at to a number and missing file to empty string', () => {
+        const store = new Map<string, unknown>();
+        const ctx = {
+            workspaceState: {
+                get: <T>(key: string, defaultValue: T): T => (store.has(key) ? store.get(key) as T : defaultValue),
+                update: async (key: string, value: unknown) => { store.set(key, value); },
+            },
+        } as unknown as vscode.ExtensionContext;
+        const before = Date.now();
+        store.set('chevron-lists.renameHistory', [
+            { from: 'Old', to: 'New' } as unknown as { from: string; to: string; at: number; file: string },
+        ]);
+        initRenameHistory(ctx);
+        const history = getRenameHistory();
+        expect(history).toHaveLength(1);
+        expect(history[0].from).toBe('Old');
+        expect(history[0].to).toBe('New');
+        expect(typeof history[0].at).toBe('number');
+        expect(history[0].at).toBeGreaterThanOrEqual(before);
+        expect(history[0].file).toBe('');
+    });
+
     it('stores file field as-is when non-string on recordRename', () => {
         recordRename('A', 'B', 123);
         expect(getRenameHistory()[0]).toEqual({ from: 'A', to: 'B', at: expect.any(Number), file: 123 });
