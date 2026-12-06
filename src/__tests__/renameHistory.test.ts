@@ -92,10 +92,12 @@ describe('rename history', () => {
     it('does nothing when rename history picker is cancelled', async () => {
         const h = openEditor(['> Old', '>> - item'], { cursor: 0 });
         recordRename('Old', 'New', 'test.md');
-        const before = h.lines();
+        const beforeLines = h.lines();
+        const historyBefore = getRenameHistory().map(e => ({ ...e }));
         mock.queued.quickPick.push(undefined); // cancel history picker
         await onShowRenameHistory();
-        expect(h.lines()).toEqual(before);
+        expect(h.lines()).toEqual(beforeLines);
+        expect(getRenameHistory()).toEqual(historyBefore);
         expect(mock.recorded.clipboard).toBe('');
         expect(mock.recorded.info).toEqual([]);
     });
