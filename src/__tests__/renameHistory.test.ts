@@ -78,10 +78,12 @@ describe('rename history', () => {
         mock.queued.inputBox.push('New');
         await onRenameSection();
         const before = h.lines();
+        const historyBefore = getRenameHistory().map(e => ({ ...e }));
         mock.queued.quickPick.push({ entry: getRenameHistory()[0] });
         mock.queued.quickPick.push(undefined); // cancel action
         await onShowRenameHistory();
         expect(h.lines()).toEqual(before);
+        expect(getRenameHistory()).toEqual(historyBefore);
         expect(mock.recorded.clipboard).toBe('');
         expect(mock.recorded.info).not.toContain('CL: Copied "Old"');
         expect(mock.recorded.info).not.toContain('CL: Copied "New"');
