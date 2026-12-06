@@ -865,6 +865,26 @@ describe('rename history', () => {
         expect(getRenameHistory()[0].from).toBe('Ok');
     });
 
+    it('recordRename ignores whitespace-only from or to (no persist)', async () => {
+        const store = new Map<string, unknown>();
+        let updates = 0;
+        const ctx = {
+            workspaceState: {
+                get: <T>(key: string, defaultValue: T): T => (store.has(key) ? store.get(key) as T : defaultValue),
+                update: async (key: string, value: unknown) => { updates++; store.set(key, value); },
+            },
+        } as unknown as vscode.ExtensionContext;
+        initRenameHistory(ctx);
+
+        recordRename('   ', 'B', 'f.md');
+        recordRename('A', '   ', 'f.md');
+        recordRename('\t\n', 'B', 'f.md');
+
+        expect(getRenameHistory()).toHaveLength(0);
+        expect(updates).toBe(0);
+        expect(store.has('chevron-lists.renameHistory')).toBe(false);
+    });
+
     it('recordRename ignores entry when from and to are same (no persist)', async () => {
         const store = new Map<string, unknown>();
         let updates = 0;
