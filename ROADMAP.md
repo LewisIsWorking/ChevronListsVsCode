@@ -1101,7 +1101,7 @@ Owner: opencode (ChevronLists VS Code parity/maintenance, held behind JB #91)
 - [x] Add test that recordRename after clear then init preserves only persisted empty state
 - [x] Add test that recordRename ignores whitespace-only from or to (no persist)
 - [x] Add test that onShowRenameHistory cancel on history picker leaves history unchanged
-- [ ] Add test that initRenameHistory ignores non-array stored value
+- [x] Add test that initRenameHistory ignores non-array stored value
 - [ ] Add test that initRenameHistory ignores null stored value
 - [ ] Add test that initRenameHistory ignores undefined stored value (defaults to empty)
 - [ ] Add test that initRenameHistory tolerates stored entries that are not objects
