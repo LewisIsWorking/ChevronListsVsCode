@@ -340,6 +340,29 @@ describe('rename history', () => {
         expect(history[0].file).toBe('');
     });
 
+    it('initRenameHistory clamps stored history to MAX_HISTORY entries', () => {
+        const store = new Map<string, unknown>();
+        const ctx = {
+            workspaceState: {
+                get: <T>(key: string, defaultValue: T): T => (store.has(key) ? store.get(key) as T : defaultValue),
+                update: async (key: string, value: unknown) => { store.set(key, value); },
+            },
+        } as unknown as vscode.ExtensionContext;
+        const entries = Array.from({ length: 25 }, (_, i) => ({
+            from: `Old${i}`,
+            to: `New${i}`,
+            at: i + 1,
+            file: `f${i}.md`,
+        }));
+        store.set('chevron-lists.renameHistory', entries);
+        initRenameHistory(ctx);
+
+        const history = getRenameHistory();
+        expect(history).toHaveLength(20);
+        expect(history[0]).toEqual({ from: 'Old0', to: 'New0', at: 1, file: 'f0.md' });
+        expect(history[19]).toEqual({ from: 'Old19', to: 'New19', at: 20, file: 'f19.md' });
+    });
+
     it('stores file field as-is when non-string on recordRename', () => {
         recordRename('A', 'B', 123);
         expect(getRenameHistory()[0]).toEqual({ from: 'A', to: 'B', at: expect.any(Number), file: 123 });
