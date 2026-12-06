@@ -817,9 +817,22 @@ describe('rename history', () => {
         expect(getRenameHistory()[0].from).toBe('Ok');
     });
 
-    it('ignores recordRename when from and to are the same', () => {
+    it('recordRename ignores entry when from and to are same (no persist)', async () => {
+        const store = new Map<string, unknown>();
+        let updates = 0;
+        const ctx = {
+            workspaceState: {
+                get: <T>(key: string, defaultValue: T): T => (store.has(key) ? store.get(key) as T : defaultValue),
+                update: async (key: string, value: unknown) => { updates++; store.set(key, value); },
+            },
+        } as unknown as vscode.ExtensionContext;
+        initRenameHistory(ctx);
+
         recordRename('Same', 'Same', 'f.md');
+
         expect(getRenameHistory()).toHaveLength(0);
+        expect(updates).toBe(0);
+        expect(store.has('chevron-lists.renameHistory')).toBe(false);
     });
 
     it('ignores recordRename when from and to are the same even if file differs', () => {
