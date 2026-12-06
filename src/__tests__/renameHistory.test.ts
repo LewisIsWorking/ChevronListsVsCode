@@ -899,6 +899,27 @@ describe('rename history', () => {
         expect(store.get('chevron-lists.renameHistory')).toEqual([]);
     });
 
+    it('onShowRenameHistory action picker shows undo/copy-old/copy-new labels', async () => {
+        openEditor(['> S'], { cursor: 0 });
+        recordRename('Old Name', 'New Name', 'test.md');
+        mock.queued.quickPick.push({ entry: getRenameHistory()[0] });
+        mock.queued.quickPick.push(undefined); // cancel action picker
+
+        await onShowRenameHistory();
+
+        expect(mock.recorded.quickPickCalls).toHaveLength(2);
+        const actionCall = mock.recorded.quickPickCalls[1];
+        const items = actionCall.items as Array<{ label: string; description: string; action: string }>;
+        expect(items.map(i => i.action)).toEqual(['undo', 'copy-old', 'copy-new']);
+        expect(items[0].label).toContain('Rename back');
+        expect(items[0].description).toContain('Old Name');
+        expect(items[1].label).toContain('Copy old name');
+        expect(items[1].description).toBe('Old Name');
+        expect(items[2].label).toContain('Copy new name');
+        expect(items[2].description).toBe('New Name');
+        expect((actionCall.options as { placeHolder?: string }).placeHolder).toBe('Old Name -> New Name');
+    });
+
     it('recordRename after init with preloaded entries prepends and persists correctly', async () => {
         const store = new Map<string, unknown>();
         const ctx = {
