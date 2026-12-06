@@ -136,6 +136,18 @@ describe('rename history', () => {
         expect(items[0].description).toBe(expected);
     });
 
+    it('uses entry.file as detail even when file is empty string', async () => {
+        openEditor(['> S'], { cursor: 0 });
+        recordRename('Old', 'New', '');
+        mock.queued.quickPick.push(undefined); // cancel picker
+        await onShowRenameHistory();
+
+        const call = mock.recorded.quickPickCalls[0];
+        const items = call.items as Array<{ detail: string; entry: { file: string } }>;
+        expect(items[0].detail).toBe('');
+        expect(items[0].entry.file).toBe('');
+    });
+
     it('does not mutate history when copy-old or copy-new actions are used', async () => {
         openEditor(['> S'], { cursor: 0 });
         recordRename('A', 'B', 'a.md');
