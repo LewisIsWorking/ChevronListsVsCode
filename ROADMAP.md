@@ -1086,6 +1086,9 @@ Owner: opencode (ChevronLists VS Code parity/maintenance, held behind JB #91)
 - [x] Add test that copy-old works when there is no active markdown editor
 - [x] Add test that copy-new works when there is no active markdown editor
 - [x] Add test that clearRenameHistory followed by recordRename persists only the new entry
-- [ ] Add test that onShowRenameHistory shows description as formatted time (HH:MM) for entries
+- [x] Add test that onShowRenameHistory shows description as formatted time (HH:MM) for entries
+- [ ] Add test that onShowRenameHistory uses entry.file as detail even when file is empty string
+- [ ] Add test that recordRename after init with preloaded entries prepends and persists correctly
+- [ ] Add test that onShowRenameHistory action picker shows undo/copy-old/copy-new labels
 - [ ] Add test that initRenameHistory defaults missing at to a number and missing file to empty string
 - [ ] Add test that recordRename after init with preloaded entries prepends and persists correctly

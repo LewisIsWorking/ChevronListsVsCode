@@ -110,6 +110,32 @@ describe('rename history', () => {
         expect(items.map(i => i.entry.to)).toEqual(['SecondNew', 'FirstNew']);
     });
 
+    it('shows description as formatted time (HH:MM) for entries', async () => {
+        const store = new Map<string, unknown>();
+        const ctx = {
+            workspaceState: {
+                get: <T>(key: string, defaultValue: T): T => (store.has(key) ? store.get(key) as T : defaultValue),
+                update: async (key: string, value: unknown) => { store.set(key, value); },
+            },
+        } as unknown as vscode.ExtensionContext;
+        initRenameHistory(ctx);
+
+        const at = new Date(2026, 11, 6, 14, 5, 0, 0).getTime(); // fixed local time
+        store.set('chevron-lists.renameHistory', [
+            { from: 'Old', to: 'New', at, file: 'test.md' },
+        ]);
+        initRenameHistory(ctx);
+
+        openEditor(['> S'], { cursor: 0 });
+        mock.queued.quickPick.push(undefined); // cancel picker
+        await onShowRenameHistory();
+
+        const call = mock.recorded.quickPickCalls[0];
+        const items = call.items as Array<{ description: string }>;
+        const expected = new Date(at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        expect(items[0].description).toBe(expected);
+    });
+
     it('does not mutate history when copy-old or copy-new actions are used', async () => {
         openEditor(['> S'], { cursor: 0 });
         recordRename('A', 'B', 'a.md');
