@@ -148,6 +148,17 @@ describe('rename history', () => {
         expect(items[0].entry.file).toBe('');
     });
 
+    it('includes matchOnDetail option in rename history picker', async () => {
+        openEditor(['> S'], { cursor: 0 });
+        recordRename('Old', 'New', 'notes.md');
+        mock.queued.quickPick.push(undefined); // cancel picker
+        await onShowRenameHistory();
+
+        const call = mock.recorded.quickPickCalls[0];
+        expect((call.options as { matchOnDetail?: boolean }).matchOnDetail).toBe(true);
+        expect((call.options as { placeHolder?: string }).placeHolder).toBe('Select a rename to review or undo');
+    });
+
     it('does not mutate history when copy-old or copy-new actions are used', async () => {
         openEditor(['> S'], { cursor: 0 });
         recordRename('A', 'B', 'a.md');
