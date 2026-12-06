@@ -32,6 +32,25 @@ describe('rename history', () => {
         expect(mock.recorded.info).toContain('CL: No section renames recorded yet');
     });
 
+    it('onShowRenameHistory shows "no renames" message when history is empty after clear', async () => {
+        const store = new Map<string, unknown>();
+        const ctx = {
+            workspaceState: {
+                get: <T>(key: string, defaultValue: T): T => (store.has(key) ? store.get(key) as T : defaultValue),
+                update: async (key: string, value: unknown) => { store.set(key, value); },
+            },
+        } as unknown as vscode.ExtensionContext;
+        initRenameHistory(ctx);
+        recordRename('Old', 'New', 'test.md');
+        clearRenameHistory();
+
+        openEditor(['> S'], { cursor: 0 });
+        await onShowRenameHistory();
+
+        expect(mock.recorded.info).toContain('CL: No section renames recorded yet');
+        expect(mock.recorded.quickPickCalls).toHaveLength(0);
+    });
+
     it('copies the old name from a selected history entry', async () => {
         openEditor(['> Old', '>> - item'], { cursor: 0 });
         mock.queued.inputBox.push('New');

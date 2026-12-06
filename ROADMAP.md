@@ -1093,8 +1093,9 @@ Owner: opencode (ChevronLists VS Code parity/maintenance, held behind JB #91)
 - [x] Add test that onShowRenameHistory action picker shows undo/copy-old/copy-new labels
 - [x] Add test that rename-back no-op when active editor is not markdown
 - [x] Add test that initRenameHistory defaults missing at to a number and missing file to empty string
-- [ ] Add test that onShowRenameHistory shows "no renames" message when history is empty after clear
+- [x] Add test that onShowRenameHistory shows "no renames" message when history is empty after clear
 - [ ] Add test that recordRename ignores entry when from and to are same (no persist)
 - [ ] Add test that onShowRenameHistory cancel on action picker leaves history unchanged
 - [ ] Add test that rename-back on non-markdown editor does not persist workspaceState
 - [ ] Add test that initRenameHistory clamps stored history to MAX_HISTORY entries
+- [ ] Add test that recordRename after clear then init preserves only persisted empty state
