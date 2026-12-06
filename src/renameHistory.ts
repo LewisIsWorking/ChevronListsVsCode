@@ -15,7 +15,7 @@ let extContext: vscode.ExtensionContext | undefined;
 
 export function initRenameHistory(context: vscode.ExtensionContext): void {
     extContext = context;
-    const stored = context.workspaceState.get<RenameHistoryEntry[]>(HISTORY_KEY, []);
+    const stored: RenameHistoryEntry[] = context.workspaceState.get<RenameHistoryEntry[]>(HISTORY_KEY, []) || [];
     history.length = 0;
     for (const entry of stored.slice(0, MAX_HISTORY)) {
         if (entry && typeof entry.from === 'string' && typeof entry.to === 'string' && entry.from.trim() && entry.to.trim()) {
