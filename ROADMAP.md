@@ -1105,4 +1105,4 @@ Owner: opencode (ChevronLists VS Code parity/maintenance, held behind JB #91)
 - [x] Add test that initRenameHistory ignores null stored value
 - [x] Add test that initRenameHistory ignores undefined stored value (defaults to empty)
 - [x] Add test that initRenameHistory tolerates stored entries that are not objects
-- [ ] Add test that initRenameHistory drops entries with non-string from/to values
+- [x] Add test that initRenameHistory drops entries with non-string from/to values
