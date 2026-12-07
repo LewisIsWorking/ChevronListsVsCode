@@ -368,6 +368,19 @@ describe('rename history', () => {
         expect(getRenameHistory()).toEqual([]);
     });
 
+    it('initRenameHistory tolerates stored entries that are not objects', async () => {
+        const store = new Map<string, unknown>();
+        const ctx = {
+            workspaceState: {
+                get: <T>(key: string, defaultValue: T): T => (store.has(key) ? store.get(key) as T : defaultValue),
+                update: async (key: string, value: unknown) => { store.set(key, value); },
+            },
+        } as unknown as vscode.ExtensionContext;
+        store.set('chevron-lists.renameHistory', [0, 1, 2] as const);
+        initRenameHistory(ctx);
+        expect(getRenameHistory()).toEqual([]);
+    });
+
     it('initRenameHistory ignores null stored value', async () => {
         const store = new Map<string, unknown>();
         const ctx = {
