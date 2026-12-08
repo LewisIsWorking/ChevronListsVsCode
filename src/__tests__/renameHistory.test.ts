@@ -320,6 +320,26 @@ describe('rename history', () => {
         expect(getRenameHistory()).toEqual([{ from: 'Good', to: 'StillGood', at: 3, file: 'c.md' }]);
     });
 
+    it('initRenameHistory drops entries with whitespace-only from or to', () => {
+        const store = new Map<string, unknown>([
+            ['chevron-lists.renameHistory', [
+                { from: '   ', to: 'New', at: 1, file: 'a.md' },
+                { from: 'Old', to: '   ', at: 2, file: 'b.md' },
+                { from: '', to: 'New', at: 3, file: 'c.md' },
+                { from: 'Old', to: '', at: 4, file: 'd.md' },
+                { from: 'Good', to: 'StillGood', at: 5, file: 'e.md' },
+            ]],
+        ]);
+        const ctx = {
+            workspaceState: {
+                get: <T>(key: string, defaultValue: T): T => (store.has(key) ? store.get(key) as T : defaultValue),
+                update: async (key: string, value: unknown) => { store.set(key, value); },
+            },
+        } as unknown as vscode.ExtensionContext;
+        initRenameHistory(ctx);
+        expect(getRenameHistory()).toEqual([{ from: 'Good', to: 'StillGood', at: 5, file: 'e.md' }]);
+    });
+
     it('initRenameHistory defaults missing at to a number and missing file to empty string', () => {
         const store = new Map<string, unknown>();
         const ctx = {

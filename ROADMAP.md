@@ -1077,6 +1077,7 @@ Owner: opencode (ChevronLists VS Code parity/maintenance, held behind JB #91)
 - [x] Add test that onShowRenameHistory shows newest-first entries in picker order
 - [x] Add test that recordRename stores empty-string file as given and persists entry
 - [x] Add test that initRenameHistory drops entries with non-string from/to values
+- [x] Add test that initRenameHistory drops entries with whitespace-only from or to
 - [x] Add test that rename-back records reverse entry using active editor fsPath even when original file differs
 - [x] Add test that recordRename persists a new non-duplicate entry to workspaceState
 - [x] Add test that onShowRenameHistory rename-back on empty file shows no-headers message
@@ -1106,3 +1107,4 @@ Owner: opencode (ChevronLists VS Code parity/maintenance, held behind JB #91)
 - [x] Add test that initRenameHistory ignores undefined stored value (defaults to empty)
 - [x] Add test that initRenameHistory tolerates stored entries that are not objects
 - [x] Add test that initRenameHistory drops entries with non-string from/to values
+- [x] Add test that initRenameHistory drops entries with whitespace-only from or to
