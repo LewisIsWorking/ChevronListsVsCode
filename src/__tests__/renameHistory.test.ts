@@ -1016,6 +1016,15 @@ describe('rename history', () => {
         expect(history[1]).toMatchObject({ from: 'Task', to: 'Next', file: 'f.md' });
     });
 
+    it('recordRename does not compact entries when file differs only by case', () => {
+        recordRename('A', 'B', 'Notes.md');
+        recordRename('A', 'B', 'notes.md');
+        const history = getRenameHistory();
+        expect(history).toHaveLength(2);
+        expect(history[0]).toMatchObject({ from: 'A', to: 'B', file: 'notes.md' });
+        expect(history[1]).toMatchObject({ from: 'A', to: 'B', file: 'Notes.md' });
+    });
+
     it('returns rename history in newest-first order', () => {
         recordRename('A', 'B', 'f.md');
         recordRename('C', 'D', 'f.md');
