@@ -340,6 +340,22 @@ describe('rename history', () => {
         expect(getRenameHistory()).toEqual([{ from: 'Good', to: 'StillGood', at: 5, file: 'e.md' }]);
     });
 
+    it('initRenameHistory keeps entries whose from/to differ only by case', () => {
+        const store = new Map<string, unknown>([
+            ['chevron-lists.renameHistory', [
+                { from: 'Task', to: 'task', at: 1, file: 'a.md' },
+            ]],
+        ]);
+        const ctx = {
+            workspaceState: {
+                get: <T>(key: string, defaultValue: T): T => (store.has(key) ? store.get(key) as T : defaultValue),
+                update: async (key: string, value: unknown) => { store.set(key, value); },
+            },
+        } as unknown as vscode.ExtensionContext;
+        initRenameHistory(ctx);
+        expect(getRenameHistory()).toEqual([{ from: 'Task', to: 'task', at: 1, file: 'a.md' }]);
+    });
+
     it('initRenameHistory defaults missing at to a number and missing file to empty string', () => {
         const store = new Map<string, unknown>();
         const ctx = {

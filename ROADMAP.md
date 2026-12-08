@@ -1079,6 +1079,7 @@ Owner: opencode (ChevronLists VS Code parity/maintenance, held behind JB #91)
 - [x] Add test that initRenameHistory drops entries with non-string from/to values
 - [x] Add test that initRenameHistory drops entries with whitespace-only from or to
 - [x] Add test that recordRename treats from/to differing only by case as different names (records entry)
+- [x] Add test that initRenameHistory keeps entries whose from/to differ only by case
 - [x] Add test that rename-back records reverse entry using active editor fsPath even when original file differs
 - [x] Add test that recordRename persists a new non-duplicate entry to workspaceState
 - [x] Add test that onShowRenameHistory rename-back on empty file shows no-headers message
@@ -1110,3 +1111,4 @@ Owner: opencode (ChevronLists VS Code parity/maintenance, held behind JB #91)
 - [x] Add test that initRenameHistory drops entries with non-string from/to values
 - [x] Add test that initRenameHistory drops entries with whitespace-only from or to
 - [x] Add test that recordRename treats from/to differing only by case as different names (records entry)
+- [ ] Add test that initRenameHistory keeps entries whose from/to differ only by case
