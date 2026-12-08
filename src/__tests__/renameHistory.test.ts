@@ -983,6 +983,14 @@ describe('rename history', () => {
         expect(getRenameHistory()).toHaveLength(0);
     });
 
+    it('recordRename treats from/to differing only by case as different names (records entry)', () => {
+        recordRename('Task', 'task', 'f.md');
+        const history = getRenameHistory();
+        expect(history).toHaveLength(1);
+        expect(history[0].from).toBe('Task');
+        expect(history[0].to).toBe('task');
+    });
+
     it('returns rename history in newest-first order', () => {
         recordRename('A', 'B', 'f.md');
         recordRename('C', 'D', 'f.md');
