@@ -867,45 +867,45 @@
 
 ---
 
-## v21.7.0 - Section Item Counter by Depth ⬜
-- ⬜ `CL: Show Nesting Breakdown` - info message showing how many items are at each chevron depth (>> vs >>> vs >>>>) in the current section
+## v21.7.0 - Section Item Counter by Depth ✅
+- ✅ `CL: Show Nesting Breakdown` - info message showing how many items are at each chevron depth (>> vs >>> vs >>>>) in the current section
 
-## v21.8.0 - Rename Tag in Section ⬜
-- ⬜ `CL: Rename Tag (Section)` - renames a #tag within the current section only, without affecting the rest of the file
+## v21.8.0 - Rename Tag in Section ✅
+- ✅ `CL: Rename Tag (Section)` - renames a #tag within the current section only, without affecting the rest of the file
 
-## v21.9.0 - Section Duration Estimate ⬜
-- ⬜ `CL: Show Section Time Estimate` - sums all `~Nh`/`~Nm` estimate markers in the current section and shows a total in an info message
+## v21.9.0 - Section Duration Estimate ✅
+- ✅ `CL: Show Section Time Estimate` - sums all `~Nh`/`~Nm` estimate markers in the current section and shows a total in an info message
 
-## v22.0.0 - Item Clone to Daily Note ⬜
-- ⬜ `CL: Send to Daily Note` - copies the item at cursor to today's daily note file (using `dailyNotesFolder` setting), appending it to a `> Inbox` section
-
----
-
-## v22.1.0 - Item Link to Section ⬜
-- ⬜ `CL: Convert Item to Section Link` - replaces the item at cursor with a `[[SectionName]]` link if a section with the same name exists in the file
-
-## v22.2.0 - Section Colour from Priority ⬜
-- ⬜ When a section has more than 2 `!!!` items, its header automatically gets a subtle red tint in the overview ruler - a live urgency signal without needing `[colour:red]`
-
-## v22.3.0 - Item Prefix Customisation ⬜
-- ⬜ `CL: Change Item Prefix` - changes the bullet prefix (`-`, `*`, `•`) on all items in the current section at once, distinct from the global setting
-
-## v22.4.0 - Section Growth Chart ⬜
-- ⬜ `CL: Show Section Growth` - a webview showing a simple bar chart of item count per section, sorted descending - a visual overview of where the content lives
+## v22.0.0 - Item Clone to Daily Note ✅
+- ✅ `CL: Send to Daily Note` - copies the item at cursor to today's daily note file (using `dailyNotesFolder` setting), appending it to a `> Inbox` section
 
 ---
 
-## v22.5.0 - Item Multi-Tag Filter ⬜
-- ⬜ `CL: Filter by Multiple Tags` - extends tag filtering to accept multiple tags with AND/OR logic, showing items that match all or any of the selected tags
+## v22.1.0 - Item Link to Section ✅
+- ✅ `CL: Convert Item to Section Link` - replaces the item at cursor with a `[[SectionName]]` link if a section with the same name exists in the file
 
-## v22.6.0 - Section Rename History ⬜
-- ⬜ `CL: Show Rename History` - tracks section renames made via CL: Rename Section in the session and shows them as a quick pick so you can undo or review name changes
+## v22.2.0 - Section Colour from Priority ✅
+- ✅ When a section has more than 2 `!!!` items, its header automatically gets a subtle red tint in the overview ruler - a live urgency signal without needing `[colour:red]`
 
-## v22.7.0 - Item URL Extractor ⬜
-- ⬜ `CL: Extract URLs from Section` - collects all URLs from item content in the current section and presents them as a clickable quick pick list
+## v22.3.0 - Item Prefix Customisation ✅
+- ✅ `CL: Change Item Prefix` - changes the bullet prefix (`-`, `*`, `•`) on all items in the current section at once, distinct from the global setting
 
-## v22.8.0 - Section Clone ⬜
-- ⬜ `CL: Clone Section` - duplicates the entire current section (header + all items) immediately below itself with a `(copy)` suffix on the header name
+## v22.4.0 - Section Growth Chart ✅
+- ✅ `CL: Show Section Growth` - a webview showing a simple bar chart of item count per section, sorted descending - a visual overview of where the content lives
+
+---
+
+## v22.5.0 - Item Multi-Tag Filter ✅
+- ✅ `CL: Filter by Multiple Tags` - extends tag filtering to accept multiple tags with AND/OR logic, showing items that match all or any of the selected tags
+
+## v22.6.0 - Section Rename History ✅
+- ✅ `CL: Show Rename History` - tracks section renames made via CL: Rename Section in the session and shows them as a quick pick so you can undo or review name changes
+
+## v22.7.0 - Item URL Extractor ✅
+- ✅ `CL: Extract URLs from Section` - collects all URLs from item content in the current section and presents them as a clickable quick pick list
+
+## v22.8.0 - Section Clone ✅
+- ✅ `CL: Clone Section` - duplicates the entire current section (header + all items) immediately below itself with a `(copy)` suffix on the header name
 
 ---
 
@@ -1031,3 +1031,78 @@
 
 ## v25.9.0 - Numbered Item Sub-Group Progress Bars ✅
 - ✅ `>> N.` numbered items with checkbox children now show a 6-block mini progress bar inline, grouped until the next numbered item
+
+---
+
+## Tracker
+
+Owner: opencode (ChevronLists VS Code parity/maintenance, held behind JB #91)
+
+- [x] Add rename history regression test: do not compact duplicate entries when file differs (src/__tests__/renameHistory.test.ts)
+- [x] Reviewed rename history performance: rename-back uses one scan to find header and one edit pass for link updates (unavoidable for full-doc link rewrite); no safe low-risk change identified now
+- [x] Add docs note in README command list that rename history persists across reloads (README.md)
+- [x] Add test coverage for rename-back case/internal-whitespace mismatch (exact header match required; documented in renameHistory test)
+- [x] Check README command count drift (package.json 260 commands; updated README badge from 250 to 260)
+- [x] Guard rename history against empty/whitespace from/to names on record/init with regression test
+- [x] Add Show Rename History test for action-picker cancel (no side effects)
+- [x] Verify Show Rename History command naming consistency across package.json, README, docs/commands.md, CHANGELOG
+- [x] Add test that initRenameHistory preserves valid at/file fields exactly
+- [x] Add test for Show Rename History rename-back reporting link update count message
+- [x] Add test that consecutive duplicate recordRename refreshes timestamp (compaction updates at)
+- [x] Add guard test for initRenameHistory with missing/non-string file and missing/non-number at defaults
+- [x] Add test for rename-back with no links updated showing plain renamed-back message
+- [x] Add test for initRenameHistory with empty stored array yielding empty history
+- [x] Add test for clearRenameHistory persisting empty array to workspaceState
+- [x] Add test for recordRename ignoring same from/to name
+- [x] Add test for getRenameHistory returning newest-first order
+- [x] Add test for clearRenameHistory on already-empty history being idempotent
+- [x] Add test for recordRename capping history at MAX_HISTORY
+- [x] Add test for initRenameHistory capping stored entries at MAX_HISTORY
+- [x] Add test for initRenameHistory dropping null/primitive stored entries
+- [x] Add test for recordRename ignoring same from/to even when file differs
+- [x] Add test for rename-back showing not-found message when selected section is missing
+- [x] Add test for rename-back showing no-headers message when active file has no chevron headers
+- [x] Add test for copy action using selected entry when history has multiple entries
+- [x] Add test for rename-back using selected older entry when history has multiple entries
+- [x] Add test for onShowRenameHistory no-op when history picker is cancelled
+- [x] Add test for initRenameHistory with missing workspaceState key using default empty history
+- [x] Add test for recordRename with non-string file field storing as-is
+- [x] Add test for renameSection wrapping too-long from/to names beyond MAX_HISTORY (skipped: no renameSection function exists; long names already stored as-is by existing tests)
+- [x] Add rename history copy test for names containing special characters and brackets
+- [x] Add test that onShowRenameHistory passes history entries to quick pick with label/detail/file
+- [x] Add test that duplicate recordRename compaction persists refreshed timestamp to workspaceState
+- [x] Add test that copy-old/copy-new actions do not mutate history contents
+- [x] Add test that initRenameHistory keeps original from/to strings (non-trimmed but valid) as stored
+- [x] Add test that rename-back persists the reverse rename entry to workspaceState
+- [x] Add test that onShowRenameHistory shows newest-first entries in picker order
+- [x] Add test that recordRename stores empty-string file as given and persists entry
+- [x] Add test that initRenameHistory drops entries with non-string from/to values
+- [x] Add test that rename-back records reverse entry using active editor fsPath even when original file differs
+- [x] Add test that recordRename persists a new non-duplicate entry to workspaceState
+- [x] Add test that onShowRenameHistory rename-back on empty file shows no-headers message
+- [x] Add test that rename-back not-found does not record a new history entry
+- [x] Add test that rename-back on no-headers file does not record a new history entry
+- [x] Add test that copy actions do not persist workspaceState changes
+- [x] Add test that copy-old works when there is no active markdown editor
+- [x] Add test that copy-new works when there is no active markdown editor
+- [x] Add test that clearRenameHistory followed by recordRename persists only the new entry
+- [x] Add test that onShowRenameHistory shows description as formatted time (HH:MM) for entries
+- [x] Add test that onShowRenameHistory uses entry.file as detail even when file is empty string
+- [x] Add test that onShowRenameHistory includes matchOnDetail option
+- [x] Add test that recordRename after init with preloaded entries prepends and persists correctly
+- [x] Add test that onShowRenameHistory action picker shows undo/copy-old/copy-new labels
+- [x] Add test that rename-back no-op when active editor is not markdown
+- [x] Add test that initRenameHistory defaults missing at to a number and missing file to empty string
+- [x] Add test that onShowRenameHistory shows "no renames" message when history is empty after clear
+- [x] Add test that recordRename ignores entry when from and to are same (no persist)
+- [x] Add test that onShowRenameHistory cancel on action picker leaves history unchanged
+- [x] Add test that rename-back on non-markdown editor does not persist workspaceState
+- [x] Add test that initRenameHistory clamps stored history to MAX_HISTORY entries
+- [x] Add test that recordRename after clear then init preserves only persisted empty state
+- [x] Add test that recordRename ignores whitespace-only from or to (no persist)
+- [x] Add test that onShowRenameHistory cancel on history picker leaves history unchanged
+- [x] Add test that initRenameHistory ignores non-array stored value
+- [x] Add test that initRenameHistory ignores null stored value
+- [x] Add test that initRenameHistory ignores undefined stored value (defaults to empty)
+- [x] Add test that initRenameHistory tolerates stored entries that are not objects
+- [x] Add test that initRenameHistory drops entries with non-string from/to values

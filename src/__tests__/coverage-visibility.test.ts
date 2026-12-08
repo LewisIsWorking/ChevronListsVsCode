@@ -180,6 +180,7 @@ const mods: Record<string, () => Promise<unknown>> = {
   'recurrenceParser': () => import('../recurrenceParser'),
   'recurringTemplateCommands': () => import('../recurringTemplateCommands'),
   'removeOldItemsCommands': () => import('../removeOldItemsCommands'),
+  'renameHistory': () => import('../renameHistory'),
   'renameSectionCommands': () => import('../renameSectionCommands'),
   'renameSectionWorkspaceCommands': () => import('../renameSectionWorkspaceCommands'),
   'renameTagCommands': () => import('../renameTagCommands'),

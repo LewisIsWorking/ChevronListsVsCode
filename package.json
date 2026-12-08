@@ -1000,6 +1000,10 @@
                 "title": "CL: Rename Section (Workspace)"
             },
             {
+                "command": "chevron-lists.showRenameHistory",
+                "title": "CL: Show Rename History"
+            },
+            {
                 "command": "chevron-lists.sortByPriority",
                 "title": "CL: Sort by Priority"
             },

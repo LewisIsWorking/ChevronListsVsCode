@@ -46,6 +46,7 @@ All 250+ commands, grouped by area. Access any command via `CL:` in the Command 
 | `CL: New Section` | Prompt for name, insert header + blank item |
 | `CL: Clone Section` | Duplicate entire section below with `(copy)` suffix |
 | `CL: Rename Section` | Rename header + update all `[[links]]` in file |
+| `CL: Show Rename History` | Review rename history, copy names, or rename back in the active file (persists across reloads) |
 | `CL: Delete Section` | Delete header and all items |
 | `CL: Duplicate Section` | Copy section directly below itself |
 | `CL: Move Section Up/Down` | Swap with neighbour section |

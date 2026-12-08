@@ -1,5 +1,6 @@
 import * as vscode from 'vscode';
 import { findHeaderAbove } from './documentUtils';
+import { recordRename } from './renameHistory';
 
 /** Command: renames the current section header and updates all [[links]] in the file */
 export async function onRenameSection(): Promise<void> {
@@ -37,6 +38,7 @@ export async function onRenameSection(): Promise<void> {
         }
     });
 
+    recordRename(oldName, cleanNew, doc.uri.fsPath);
     vscode.window.showInformationMessage(
         `CL: Renamed to "${cleanNew}"${linkUpdates > 0 ? ` - updated ${linkUpdates} link${linkUpdates === 1 ? '' : 's'}` : ''}`
     );

@@ -66,6 +66,7 @@ import { onSortByPriority }                               from './sortByPriority
 import { onArchiveOldDoneItems }                          from './archiveOldDoneCommands';
 import { onFindDeadLinks }                                from './deadLinksCommands';
 import { onAddQuickNote }                                 from './quickNoteCommands';
+import { onShowRenameHistory }                            from './renameHistory';
 import { ChevronTagCompletionProvider,
          ChevronMentionCompletionProvider,
          ChevronLinkCompletionProvider,
@@ -147,6 +148,7 @@ export function registerPhase12to32Commands(): vscode.Disposable[] {
         r('chevron-lists.compareTwoSectionsAsTable',        onCompareTwoSectionsAsTable),
         r('chevron-lists.insertRecurringItem',              onInsertRecurringItem),
         r('chevron-lists.renameSectionWorkspace',           onRenameSectionWorkspace),
+        r('chevron-lists.showRenameHistory',                onShowRenameHistory),
         r('chevron-lists.sortByPriority',                   onSortByPriority),
         r('chevron-lists.archiveOldDoneItems',              onArchiveOldDoneItems),
         r('chevron-lists.findDeadLinks',                    onFindDeadLinks),

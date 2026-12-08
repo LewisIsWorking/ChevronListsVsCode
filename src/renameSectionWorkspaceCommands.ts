@@ -1,5 +1,6 @@
 import * as vscode from 'vscode';
 import { isHeader } from './patterns';
+import { recordRename } from './renameHistory';
 
 /** Command: renames a section and updates [[links]] across all workspace files */
 export async function onRenameSectionWorkspace(): Promise<void> {
@@ -56,6 +57,7 @@ export async function onRenameSectionWorkspace(): Promise<void> {
         }
     );
 
+    recordRename(oldName, newName.trim(), doc.uri.fsPath);
     const summary = `CL: Renamed "${oldName}" → "${newName.trim()}" across ${totalUpdated} file${totalUpdated === 1 ? '' : 's'}`;
     if (failed > 0) {
         vscode.window.showWarningMessage(`${summary}; ${failed} file${failed === 1 ? '' : 's'} could not be changed`);

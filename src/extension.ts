@@ -22,12 +22,14 @@ import { getChevronDiagCollection }                           from './diagnostic
 import { getExpiryDiagCollection }                            from './expiryDiagnostics';
 import { clearAllDiagnostics }                                from './diagnosticCleanup';
 import { initAiKeyStore, onSetApiKey }                        from './aiCommands';
+import { initRenameHistory }                                  from './renameHistory';
 
 /** Debounce window for the full decoration/diagnostic refresh, in ms */
 const REFRESH_DEBOUNCE_MS = 150;
 
 export function activate(context: vscode.ExtensionContext): void {
     initAiKeyStore(context.secrets);
+    initRenameHistory(context);
     const statusBar    = createStatusBar();
     const overdueBar   = createOverdueStatusBar();
     const dueDateDiags = vscode.languages.createDiagnosticCollection('chevron-lists-dates');
