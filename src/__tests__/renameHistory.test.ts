@@ -302,6 +302,26 @@ describe('rename history', () => {
         expect(getRenameHistory()).toEqual([{ from: '  Old  ', to: '  New  ', at: 123, file: 'f.md' }]);
     });
 
+    it('recordRename keeps original from/to strings (non-trimmed but valid) as stored', async () => {
+        const store = new Map<string, unknown>();
+        const ctx = {
+            workspaceState: {
+                get: <T>(key: string, defaultValue: T): T => (store.has(key) ? store.get(key) as T : defaultValue),
+                update: async (key: string, value: unknown) => { store.set(key, value); },
+            },
+        } as unknown as vscode.ExtensionContext;
+        initRenameHistory(ctx);
+        recordRename('  Old  ', '  New  ', 'notes.md');
+        const history = getRenameHistory();
+        expect(history).toHaveLength(1);
+        expect(history[0].from).toBe('  Old  ');
+        expect(history[0].to).toBe('  New  ');
+        expect(history[0].file).toBe('notes.md');
+        const stored = store.get('chevron-lists.renameHistory') as Array<{ from: string; to: string; file: string }>;
+        expect(stored[0].from).toBe('  Old  ');
+        expect(stored[0].to).toBe('  New  ');
+    });
+
     it('drops entries with non-string from/to values on init', () => {
         const store = new Map<string, unknown>([
             ['chevron-lists.renameHistory', [
