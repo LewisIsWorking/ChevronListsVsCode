@@ -302,26 +302,6 @@ describe('rename history', () => {
         expect(getRenameHistory()).toEqual([{ from: '  Old  ', to: '  New  ', at: 123, file: 'f.md' }]);
     });
 
-    it('recordRename keeps original from/to strings (non-trimmed but valid) as stored', async () => {
-        const store = new Map<string, unknown>();
-        const ctx = {
-            workspaceState: {
-                get: <T>(key: string, defaultValue: T): T => (store.has(key) ? store.get(key) as T : defaultValue),
-                update: async (key: string, value: unknown) => { store.set(key, value); },
-            },
-        } as unknown as vscode.ExtensionContext;
-        initRenameHistory(ctx);
-        recordRename('  Old  ', '  New  ', 'notes.md');
-        const history = getRenameHistory();
-        expect(history).toHaveLength(1);
-        expect(history[0].from).toBe('  Old  ');
-        expect(history[0].to).toBe('  New  ');
-        expect(history[0].file).toBe('notes.md');
-        const stored = store.get('chevron-lists.renameHistory') as Array<{ from: string; to: string; file: string }>;
-        expect(stored[0].from).toBe('  Old  ');
-        expect(stored[0].to).toBe('  New  ');
-    });
-
     it('drops entries with non-string from/to values on init', () => {
         const store = new Map<string, unknown>([
             ['chevron-lists.renameHistory', [
@@ -358,6 +338,22 @@ describe('rename history', () => {
         } as unknown as vscode.ExtensionContext;
         initRenameHistory(ctx);
         expect(getRenameHistory()).toEqual([{ from: 'Good', to: 'StillGood', at: 5, file: 'e.md' }]);
+    });
+
+    it('initRenameHistory keeps entries whose from/to differ only by case', () => {
+        const store = new Map<string, unknown>([
+            ['chevron-lists.renameHistory', [
+                { from: 'Task', to: 'task', at: 1, file: 'a.md' },
+            ]],
+        ]);
+        const ctx = {
+            workspaceState: {
+                get: <T>(key: string, defaultValue: T): T => (store.has(key) ? store.get(key) as T : defaultValue),
+                update: async (key: string, value: unknown) => { store.set(key, value); },
+            },
+        } as unknown as vscode.ExtensionContext;
+        initRenameHistory(ctx);
+        expect(getRenameHistory()).toEqual([{ from: 'Task', to: 'task', at: 1, file: 'a.md' }]);
     });
 
     it('initRenameHistory defaults missing at to a number and missing file to empty string', () => {
@@ -1001,6 +997,32 @@ describe('rename history', () => {
         recordRename('Same', 'Same', 'a.md');
         recordRename('Same', 'Same', 'b.md');
         expect(getRenameHistory()).toHaveLength(0);
+    });
+
+    it('recordRename treats from/to differing only by case as different names (records entry)', () => {
+        recordRename('Task', 'task', 'f.md');
+        const history = getRenameHistory();
+        expect(history).toHaveLength(1);
+        expect(history[0].from).toBe('Task');
+        expect(history[0].to).toBe('task');
+    });
+
+    it('recordRename does not compact entries when from/to match only by case difference', () => {
+        recordRename('Task', 'Next', 'f.md');
+        recordRename('task', 'Next', 'f.md');
+        const history = getRenameHistory();
+        expect(history).toHaveLength(2);
+        expect(history[0]).toMatchObject({ from: 'task', to: 'Next', file: 'f.md' });
+        expect(history[1]).toMatchObject({ from: 'Task', to: 'Next', file: 'f.md' });
+    });
+
+    it('recordRename does not compact entries when file differs only by case', () => {
+        recordRename('A', 'B', 'Notes.md');
+        recordRename('A', 'B', 'notes.md');
+        const history = getRenameHistory();
+        expect(history).toHaveLength(2);
+        expect(history[0]).toMatchObject({ from: 'A', to: 'B', file: 'notes.md' });
+        expect(history[1]).toMatchObject({ from: 'A', to: 'B', file: 'Notes.md' });
     });
 
     it('returns rename history in newest-first order', () => {
