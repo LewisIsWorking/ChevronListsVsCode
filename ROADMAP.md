@@ -1113,4 +1113,4 @@ Owner: opencode (ChevronLists VS Code parity/maintenance, held behind JB #91)
 - [x] Add test that initRenameHistory drops entries with non-string from/to values
 - [x] Add test that initRenameHistory drops entries with whitespace-only from or to
 - [x] Add test that recordRename treats from/to differing only by case as different names (records entry)
-- [ ] Add test that initRenameHistory keeps entries whose from/to differ only by case
+- [x] Add test that initRenameHistory keeps entries whose from/to differ only by case
