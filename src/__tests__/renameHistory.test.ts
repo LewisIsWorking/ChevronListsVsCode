@@ -356,6 +356,33 @@ describe('rename history', () => {
         expect(getRenameHistory()).toEqual([{ from: 'Task', to: 'task', at: 1, file: 'a.md' }]);
     });
 
+    it('initRenameHistory called twice replaces history with the second store\'s entries', () => {
+        const storeA = new Map<string, unknown>([
+            ['chevron-lists.renameHistory', [{ from: 'A', to: 'B', at: 1, file: 'a.md' }]],
+        ]);
+        const ctxA = {
+            workspaceState: {
+                get: <T>(key: string, defaultValue: T): T => (storeA.has(key) ? storeA.get(key) as T : defaultValue),
+                update: async (key: string, value: unknown) => { storeA.set(key, value); },
+            },
+        } as unknown as vscode.ExtensionContext;
+        const storeB = new Map<string, unknown>([
+            ['chevron-lists.renameHistory', [{ from: 'C', to: 'D', at: 2, file: 'b.md' }]],
+        ]);
+        const ctxB = {
+            workspaceState: {
+                get: <T>(key: string, defaultValue: T): T => (storeB.has(key) ? storeB.get(key) as T : defaultValue),
+                update: async (key: string, value: unknown) => { storeB.set(key, value); },
+            },
+        } as unknown as vscode.ExtensionContext;
+
+        initRenameHistory(ctxA);
+        expect(getRenameHistory()).toEqual([{ from: 'A', to: 'B', at: 1, file: 'a.md' }]);
+
+        initRenameHistory(ctxB);
+        expect(getRenameHistory()).toEqual([{ from: 'C', to: 'D', at: 2, file: 'b.md' }]);
+    });
+
     it('initRenameHistory defaults missing at to a number and missing file to empty string', () => {
         const store = new Map<string, unknown>();
         const ctx = {
@@ -1252,4 +1279,81 @@ describe('rename history', () => {
         expect(stored[0].to).toBe('Start');
         expect(stored[0].file).toBe('c.md');
     });
+
+    it('initRenameHistory called twice uses the second context for subsequent persistence', async () => {
+        const storeA = new Map<string, unknown>([
+            ['chevron-lists.renameHistory', [{ from: 'A', to: 'B', at: 1, file: 'a.md' }]],
+        ]);
+        const ctxA = {
+            workspaceState: {
+                get: <T>(key: string, defaultValue: T): T => (storeA.has(key) ? storeA.get(key) as T : defaultValue),
+                update: async (key: string, value: unknown) => { storeA.set(key, value); },
+            },
+        } as unknown as vscode.ExtensionContext;
+        const storeB = new Map<string, unknown>([
+            ['chevron-lists.renameHistory', [{ from: 'C', to: 'D', at: 2, file: 'b.md' }]],
+        ]);
+        const ctxB = {
+            workspaceState: {
+                get: <T>(key: string, defaultValue: T): T => (storeB.has(key) ? storeB.get(key) as T : defaultValue),
+                update: async (key: string, value: unknown) => { storeB.set(key, value); },
+            },
+        } as unknown as vscode.ExtensionContext;
+
+        initRenameHistory(ctxA);
+        recordRename('First', 'Done', 'a.md');
+        const aStoredAfterFirst = storeA.get('chevron-lists.renameHistory') as Array<{ from: string; to: string; file: string }>;
+        expect(aStoredAfterFirst[0]).toMatchObject({ from: 'First', to: 'Done', file: 'a.md' });
+
+        initRenameHistory(ctxB);
+        recordRename('Second', 'Action', 'b.md');
+
+        const bStored = storeB.get('chevron-lists.renameHistory') as Array<{ from: string; to: string; file: string }>;
+        expect(bStored).toHaveLength(2); // preloaded C->D plus new Second->Action
+        expect(bStored[0]).toMatchObject({ from: 'Second', to: 'Action', file: 'b.md' });
+        expect(bStored[1]).toMatchObject({ from: 'C', to: 'D', at: 2, file: 'b.md' });
+
+        // First context should not receive the second context's record
+        const aStoredAfterSecond = storeA.get('chevron-lists.renameHistory') as Array<{ from: string; to: string; file: string }>;
+        expect(aStoredAfterSecond[0]).toMatchObject({ from: 'First', to: 'Done', file: 'a.md' });
+        expect(aStoredAfterSecond.find(e => e.from === 'Second')).toBeUndefined();
+    });
+
+    it('recordRename after second init persists to the second store', async () => {
+        const storeA = new Map<string, unknown>([
+            ['chevron-lists.renameHistory', [{ from: 'A', to: 'B', at: 1, file: 'a.md' }]],
+        ]);
+        const ctxA = {
+            workspaceState: {
+                get: <T>(key: string, defaultValue: T): T => (storeA.has(key) ? storeA.get(key) as T : defaultValue),
+                update: async (key: string, value: unknown) => { storeA.set(key, value); },
+            },
+        } as unknown as vscode.ExtensionContext;
+        const storeB = new Map<string, unknown>([]);
+        const ctxB = {
+            workspaceState: {
+                get: <T>(key: string, defaultValue: T): T => (storeB.has(key) ? storeB.get(key) as T : defaultValue),
+                update: async (key: string, value: unknown) => { storeB.set(key, value); },
+            },
+        } as unknown as vscode.ExtensionContext;
+
+        initRenameHistory(ctxA);
+        recordRename('First', 'Done', 'a.md');
+
+        initRenameHistory(ctxB);
+        expect(getRenameHistory()).toHaveLength(0);
+
+        recordRename('Second', 'Action', 'b.md');
+        expect(getRenameHistory()).toHaveLength(1);
+        expect(getRenameHistory()[0]).toMatchObject({ from: 'Second', to: 'Action', file: 'b.md' });
+
+        const bStored = storeB.get('chevron-lists.renameHistory') as Array<{ from: string; to: string; file: string }>;
+        expect(bStored).toHaveLength(1);
+        expect(bStored[0]).toMatchObject({ from: 'Second', to: 'Action', file: 'b.md' });
+
+        const aStored = storeA.get('chevron-lists.renameHistory') as Array<{ from: string; to: string; file: string }>;
+        expect(aStored[0]).toMatchObject({ from: 'First', to: 'Done', file: 'a.md' });
+        expect(aStored.find(e => e.from === 'Second')).toBeUndefined();
+    });
+
 });
