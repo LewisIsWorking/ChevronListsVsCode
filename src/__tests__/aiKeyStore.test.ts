@@ -5,7 +5,7 @@
 import { describe, it, expect, beforeEach, afterEach } from 'bun:test';
 import * as vscode from 'vscode';
 import { openEditor, deactivate } from './helpers/editorHarness';
-import { initAiKeyStore, getApiKey, onSetApiKey, onExpandItem } from '../aiCommands';
+import { initAiKeyStore, getApiKey, onSetApiKey, onExpandItem, migrateOldKey } from '../aiCommands';
 import { onRewriteItem, splitForRewrite } from '../rewriteItemCommands';
 
 const mock = vscode as unknown as {
@@ -99,6 +99,75 @@ describe('API key storage', () => {
         openEditor(['> A', '>> - a'], { cursor: 1 });
         await onExpandItem();
         expect(mock.recorded.error.at(-1)).toBe('CL: No API key - run CL: Set Anthropic API Key');
+    });
+});
+
+describe('moving an old key', () => {
+    it('moves a plain-text key into secret storage and clears the setting', async () => {
+        const secrets = fakeSecrets();
+        initAiKeyStore(secrets as unknown as vscode.SecretStorage);
+        mock.__setConfig('chevron-lists.anthropicApiKey', 'sk-old');
+        await migrateOldKey();
+        expect(secrets.values.get('chevron-lists.anthropicApiKey')).toBe('sk-old');
+        expect(mock.workspace.getConfiguration('chevron-lists').get<string>('anthropicApiKey')).toBeUndefined();
+        expect(mock.recorded.info.at(-1)).toBe('CL: Moved your Anthropic API key from settings.json into VS Code secret storage.');
+    });
+
+    it('trims the key it moves', async () => {
+        const secrets = fakeSecrets();
+        initAiKeyStore(secrets as unknown as vscode.SecretStorage);
+        mock.__setConfig('chevron-lists.anthropicApiKey', '  sk-old  ');
+        await migrateOldKey();
+        expect(secrets.values.get('chevron-lists.anthropicApiKey')).toBe('sk-old');
+    });
+
+    it('does nothing when the setting is empty', async () => {
+        const secrets = fakeSecrets();
+        initAiKeyStore(secrets as unknown as vscode.SecretStorage);
+        mock.__setConfig('chevron-lists.anthropicApiKey', undefined);
+        await migrateOldKey();
+        expect(secrets.values.size).toBe(0);
+        expect(mock.recorded.info).toEqual([]);
+        expect(mock.recorded.warning).toEqual([]);
+
+        mock.__setConfig('chevron-lists.anthropicApiKey', '   ');
+        await migrateOldKey();
+        expect(secrets.values.size).toBe(0);
+        expect(mock.recorded.info).toEqual([]);
+        expect(mock.recorded.warning).toEqual([]);
+    });
+
+    it('keeps an existing secret and only clears the setting', async () => {
+        const secrets = fakeSecrets({ 'chevron-lists.anthropicApiKey': 'sk-new' });
+        initAiKeyStore(secrets as unknown as vscode.SecretStorage);
+        mock.__setConfig('chevron-lists.anthropicApiKey', 'sk-old');
+        await migrateOldKey();
+        expect(secrets.values.get('chevron-lists.anthropicApiKey')).toBe('sk-new');
+        expect(mock.workspace.getConfiguration('chevron-lists').get<string>('anthropicApiKey')).toBeUndefined();
+        expect(mock.recorded.info.at(-1)).toBe('CL: Removed an old copy of your Anthropic API key from settings.json; the key in secret storage is used.');
+    });
+
+    it('never throws when the store refuses', async () => {
+        const secrets = {
+            get: (_k: string) => Promise.resolve(undefined),
+            store: (_k: string, _v: string) => Promise.reject(new Error('nope')),
+            delete: (_k: string) => Promise.resolve(),
+            onDidChange: () => ({ dispose() {} }),
+        };
+        initAiKeyStore(secrets as unknown as vscode.SecretStorage);
+        mock.__setConfig('chevron-lists.anthropicApiKey', 'sk-old');
+        await expect(migrateOldKey()).resolves.toBeUndefined();
+        expect(mock.recorded.warning.at(-1)?.startsWith('CL: Could not move your Anthropic API key out of settings.json:')).toBe(true);
+        expect(mock.workspace.getConfiguration('chevron-lists').get<string>('anthropicApiKey')).toBe('sk-old');
+    });
+
+    it('does nothing before the store is set', async () => {
+        initAiKeyStore(undefined as unknown as vscode.SecretStorage);
+        mock.__setConfig('chevron-lists.anthropicApiKey', 'sk-old');
+        await migrateOldKey();
+        expect(mock.recorded.info).toEqual([]);
+        expect(mock.recorded.warning).toEqual([]);
+        expect(mock.workspace.getConfiguration('chevron-lists').get<string>('anthropicApiKey')).toBe('sk-old');
     });
 });
 
