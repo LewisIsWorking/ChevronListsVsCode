@@ -8,6 +8,7 @@ Sets, Move Item to Section with nested items, and a round of fixes: AI assist on
 - **CL: Show Rename History.** Review recent section renames, copy the old or new name, or rename back in the active file. History persists across reloads.
 
 ### Fixed
+- **An API key left in settings.json is moved on first start.** If an old plain-text `chevron-lists.anthropicApiKey` setting is still present, the extension moves it into VS Code secret storage on activation and removes the setting copy.
 - **The Anthropic API key is kept in secret storage.** `CL: Set Anthropic API Key` (also a button in the settings panel) saves it in VS Code's encrypted secret storage and removes any copy from `chevron-lists.anthropicApiKey`, where it sat in plain text in settings.json (and could be synced or committed). The old setting still works until then, and `ANTHROPIC_API_KEY` is used when neither is set.
 - **Rewrite Item reports failures and uses a current model.** It ignored HTTP errors, so a bad key showed "AI returned no content", and it read only the first reply block. It now shares the other AI commands' request (Claude Opus 5.5, refusal check).
 - **Rewrite Item works on items with metadata in the middle.** It looked for the cleaned-up words in the original line to swap in the new text, so a tag, date or other marker mid-text (`fix the #urgent bug`) meant no match and nothing changed. The item is now split into leading markers, words and metadata, and rebuilt as markers, new words, then metadata.
