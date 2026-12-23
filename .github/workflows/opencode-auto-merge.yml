@@ -1,0 +1,92 @@
+# OpenCode auto-merge (2026-12-08, Lewis: "Merge any green OpenCode PRs yourself without asking me <-- these should be
+# auto merging"). Merges every open PR from an opencode/* branch into the default branch once it is green:
+#   not a draft, title not WIP or a version bump, no conflict, every check run on its CURRENT head finished
+#   success/skipped/neutral (at least one), commit statuses (if any) success, and no review requesting changes.
+# Squash, as this repo merges. Runs when CI finishes and twice an hour as a backstop.
+# A merge made with GITHUB_TOKEN starts no push workflows, so the default-branch workflows are dispatched after a merge:
+#   ci.yml
+# A PR that changes .github/workflows cannot be merged with GITHUB_TOKEN: it is skipped and logged for Claude's sweep.
+name: OpenCode auto-merge
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+  schedule:
+    - cron: '17,47 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+  actions: write
+
+concurrency:
+  group: opencode-auto-merge
+  cancel-in-progress: false
+
+jobs:
+  merge:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Merge green opencode/* PRs
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          DISPATCH: "ci.yml"
+        run: |
+          python3 - <<'PY'
+          import json, os, re, time, urllib.request, urllib.error
+          api, repo = "https://api.github.com", os.environ["REPO"]
+          H = {"Authorization": "Bearer " + os.environ["GH_TOKEN"], "Accept": "application/vnd.github+json",
+               "X-GitHub-Api-Version": "2022-11-28"}
+          def call(path, method="GET", body=None):
+              req = urllib.request.Request(api + path, method=method, headers=H,
+                                           data=None if body is None else json.dumps(body).encode())
+              with urllib.request.urlopen(req, timeout=60) as r:
+                  t = r.read()
+                  return json.loads(t) if t.strip() else None
+          base = call(f"/repos/{repo}")["default_branch"]
+          bump = re.compile(r"version packages|^(chore\(release\)|release[:(\s])|\bbump version\b", re.I)
+          merged = 0
+          for p in call(f"/repos/{repo}/pulls?state=open&per_page=100"):
+              n, title = p["number"], p["title"]
+              if not p["head"]["ref"].startswith("opencode/") or p.get("draft") or p["base"]["ref"] != base: continue
+              bare = re.sub(r"^(\[[^\]]+\]\s*)+", "", title)
+              if bare.upper().startswith("WIP") or bump.search(bare): continue
+              full = call(f"/repos/{repo}/pulls/{n}")
+              if full.get("mergeable") is None:
+                  time.sleep(5); full = call(f"/repos/{repo}/pulls/{n}")
+              sha = full["head"]["sha"]
+              why = None
+              if not full.get("mergeable"): why = "not mergeable (conflict)"
+              else:
+                  runs = call(f"/repos/{repo}/commits/{sha}/check-runs?per_page=100")["check_runs"]
+                  st = call(f"/repos/{repo}/commits/{sha}/status")
+                  if not runs: why = "no check runs on its head"
+                  elif any(r["status"] != "completed" for r in runs): why = "checks still running"
+                  elif any(r["conclusion"] not in ("success", "skipped", "neutral") for r in runs): why = "a check failed"
+                  elif st["total_count"] and st["state"] != "success": why = f"commit status {st['state']}"
+                  else:
+                      latest = {}
+                      for v in call(f"/repos/{repo}/pulls/{n}/reviews?per_page=100"):
+                          if v["state"] in ("APPROVED", "CHANGES_REQUESTED", "DISMISSED"): latest[v["user"]["login"]] = v["state"]
+                      if "CHANGES_REQUESTED" in latest.values(): why = "changes requested"
+              if why: print(f"hold #{n}: {why}: {title}"); continue
+              try:
+                  call(f"/repos/{repo}/pulls/{n}/merge", "PUT", {"merge_method": "squash", "sha": sha})
+                  print(f"merged #{n}: {title}"); merged += 1
+              except urllib.error.HTTPError as e:
+                  print(f"::warning::could not merge #{n}: HTTP {e.code} {e.read()[:300]!r}")
+          if merged:
+              for item in os.environ["DISPATCH"].split():
+                  wf, _, inp = item.partition(":")
+                  inputs = dict(kv.split("=", 1) for kv in inp.split(",") if kv)
+                  try:
+                      call(f"/repos/{repo}/actions/workflows/{wf}/dispatches", "POST", {"ref": base, "inputs": inputs})
+                      print(f"dispatched {wf} {inputs}")
+                  except urllib.error.HTTPError as e:
+                      print(f"::warning::could not dispatch {wf}: HTTP {e.code} {e.read()[:300]!r}")
+          print(f"{merged} merged")
+          PY
