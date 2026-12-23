@@ -24,6 +24,11 @@ node esbuild.mjs --production       # Production build (minified)
 bunx @vscode/vsce package           # Package as VSIX
 ```
 
+To run the VS Code smoke test locally:
+```bash
+node test/smoke/run.mjs stable
+```
+
 To test locally:
 ```bash
 code --install-extension chevron-lists-X.X.X.vsix --force

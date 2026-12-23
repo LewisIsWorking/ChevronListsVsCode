@@ -24,3 +24,6 @@ coverage/
 coverage-policy.json
 docs/marketing/
 docs/contributing.md
+
+test/
+.vscode-test/
