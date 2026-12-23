@@ -37,7 +37,7 @@ async function run() {
         await vscode.commands.executeCommand('chevron-lists.fixNumbering');
         assert.equal(document.lineAt(1).text, '>> 1. a', `Unexpected line 2: ${document.lineAt(1).text}`);
         assert.equal(document.lineAt(2).text, '>> 2. b', `Unexpected line 3: ${document.lineAt(2).text}`);
-        assert.equal(document.lineAt(3).text, '>> 9. c', `Unexpected line 4: ${document.lineAt(3).text}`);
+        assert.equal(document.lineAt(3).text, '>> 3. c', `Unexpected line 4: ${document.lineAt(3).text}`);
 
         const chevronErrors = errors.filter((message) => message.toLowerCase().includes('chevron'));
         assert.deepEqual(chevronErrors, [], `console.error reported chevron errors during activation: ${chevronErrors.join(' | ')}`);
