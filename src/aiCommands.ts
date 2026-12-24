@@ -28,6 +28,42 @@ export async function getApiKey(): Promise<string | undefined> {
     return stored || setting || process.env.ANTHROPIC_API_KEY || undefined;
 }
 
+/** Removes the old plain-text API key setting from Global and Workspace scopes */
+async function clearSettingKey(): Promise<void> {
+    const cfg = vscode.workspace.getConfiguration('chevron-lists');
+    if (cfg.get<string>('anthropicApiKey')) {
+        await cfg.update('anthropicApiKey', undefined, vscode.ConfigurationTarget.Global);
+        if (vscode.workspace.workspaceFolders?.length) {
+            await cfg.update('anthropicApiKey', undefined, vscode.ConfigurationTarget.Workspace);
+        }
+    }
+}
+
+/** Moves a plain-text settings.json API key into secret storage, then removes it */
+export async function migrateOldKey(): Promise<void> {
+    if (!secretStore) { return; }
+    const cfg = vscode.workspace.getConfiguration('chevron-lists');
+    const settingKey = cfg.get<string>('anthropicApiKey');
+    if (!settingKey?.trim()) { return; }
+    try {
+        const existing = await secretStore.get(SECRET_KEY);
+        if (!existing) {
+            await secretStore.store(SECRET_KEY, settingKey.trim());
+        }
+        await clearSettingKey();
+        vscode.window.showInformationMessage(
+            existing
+                ? 'CL: Removed an old copy of your Anthropic API key from settings.json; the key in secret storage is used.'
+                : 'CL: Moved your Anthropic API key from settings.json into VS Code secret storage.'
+        );
+    } catch (e) {
+        const message = e instanceof Error ? e.message : String(e);
+        vscode.window.showWarningMessage(
+            `CL: Could not move your Anthropic API key out of settings.json: ${message}. Run CL: Set Anthropic API Key to move it.`
+        );
+    }
+}
+
 /** Command: asks for the API key and saves it in secret storage; blank removes it */
 export async function onSetApiKey(): Promise<void> {
     if (!secretStore) { return; }
@@ -39,13 +75,7 @@ export async function onSetApiKey(): Promise<void> {
     if (key.trim()) { await secretStore.store(SECRET_KEY, key.trim()); }
     else { await secretStore.delete(SECRET_KEY); }
     // Move any key out of plain-text settings, where it used to be kept
-    const cfg = vscode.workspace.getConfiguration('chevron-lists');
-    if (cfg.get<string>('anthropicApiKey')) {
-        await cfg.update('anthropicApiKey', undefined, vscode.ConfigurationTarget.Global);
-        if (vscode.workspace.workspaceFolders?.length) {
-            await cfg.update('anthropicApiKey', undefined, vscode.ConfigurationTarget.Workspace);
-        }
-    }
+    await clearSettingKey();
     vscode.window.showInformationMessage(key.trim() ? 'CL: API key saved' : 'CL: API key removed');
 }
 
