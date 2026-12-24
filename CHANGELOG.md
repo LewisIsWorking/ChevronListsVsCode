@@ -1,6 +1,6 @@
 # Changelog
 
-## [26.9.0] - 2026-10-18
+## [26.9.0] - Unreleased
 Sets, Move Item to Section with nested items, and a round of fixes: AI assist on a current model with the API key in secret storage, Enter matching the list under a header, and Kanban escaping.
 ### Added
 - **Sets.** Tag a markdown heading `#set` (`# Beer Bikes #set`) and the `> Sections` under it, up to the next heading of the same level, become lists of one group, such as Paid, Hasn't paid and Not going. A name in two of them is warned about on both lines; case, a checkbox and end punctuation are ignored when matching. The heading shows the totals after it, such as "23 Paid, 3 Hasn't paid, 3 Not going, 28 in all", counting each member once in all. Ported from the JetBrains plugin.
@@ -71,7 +71,9 @@ Sets, Move Item to Section with nested items, and a round of fixes: AI assist on
 - **Duplicate Section to File says when the copy fails, and Text Transform title case keeps `don't` from becoming `Don'T`.**
 - **Go to Linked File works on section links.** A `[[file:notes.md#Section]]` link now opens the file at that section instead of failing to find a file with `#Section` in its name, and hovering a file link no longer warns that it is a missing section.
 - **File links reach other folders.** Go to Linked File and the file link hover now find a linked file elsewhere in the workspace, so links made by Insert File Section Link to a file in another folder can be followed.
-- **Lock and Freeze Section say what they do.** Lock promised that bulk operations would skip the section, and Freeze promised a warning on edit. Neither happens: Lock warns when the file is saved, and Freeze only adds its marker.
+- **Lock and Freeze Section say what they do.** Lock promised that bulk operations would skip the section, and Freeze promised a warning on edit. Neither skips bulk operations: Lock warns when the file is saved, and a frozen section now warns when the file is saved, like Lock, with an "Unfreeze Section" button.
+- **Frozen sections warn when the file is saved.** Saving a file that contains a frozen section now shows a warning with an "Unfreeze Section" button, matching Lock. (#62)
+- **Jump Back returns to the same place after edits.** Jump history entries now re-anchor by line text, so Jump Back and recent section jumps land on the moved header instead of the old line number. (#62)
 - **A bookmark name with a `]` in it is no longer cut short.** The bracket is dropped, because it would end the marker early.
 - **Commands no longer report success for an edit VS Code refused.** Rename Tag and Rename Section across the workspace count only the files that changed and warn about the rest, and Send to Daily Note and Stop Item Timer say when the item could not be written.
 - **Timers keep track of the right line.** Stop Item Timer stamps the item even after lines are added above it, replaces a whole `~1h 5m` stamp, and keeps a word such as `~notes`. The section timer shows only in its own file, stays on its header, and keeps counting in the status bar while another kind of file is open.
